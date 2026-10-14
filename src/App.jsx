@@ -8,6 +8,9 @@ import Brands from "./pages/Brands";
 import Cart from "./pages/Cart";
 import Cosmetics from "./pages/Cosmetics";
 import Jewellery from "./pages/Jewellery";
+
+import NewBorn from "./pages/NewBorn";
+
 import Wishlist from "./pages/Wishlist";
 import Jockey from "./pages/Jockey";
 import Login from "./pages/Login";
@@ -20,6 +23,10 @@ import WomenCategoryProducts from "./pages/WomenCategoryProducts";
 import KidsCategoryProducts from "./pages/KidsCategoryProducts";
 import CosmeticsCategoryProducts from "./pages/CosmeticsCategoryProducts";
 import JewelleryCategoryProducts from "./pages/JewelleryCategoryProducts";
+
+
+import NewBornCategoryProducts from "./pages/NewBornCategoryProducts";
+
 import Profile from "./pages/Profile";
 import Help from "./pages/Help";
 import CompleteProfile from "./pages/CompleteProfile";
@@ -44,6 +51,10 @@ function App() {
       <Route path="/brands" element={<Brands />} />
       <Route path="/cosmetics" element={<Cosmetics />} />
       <Route path="/jewellery" element={<Jewellery />} />
+
+
+      <Route path="/newborn" element={<NewBorn />} />
+
 
       <Route path="/wishlist" element={<Wishlist />} />
 
@@ -89,6 +100,14 @@ function App() {
         path="/jewellery/products/:subCategory"
         element={<JewelleryCategoryProducts />}
       />
+
+
+
+      <Route
+        path="/newborn/products/:subCategory"
+        element={<NewBornCategoryProducts />}
+      />
+
 
       <Route path="/profile" element={<Profile />} />
 

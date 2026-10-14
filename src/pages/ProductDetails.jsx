@@ -12,6 +12,32 @@ import {
 } from "react-icons/fa";
 import { API_URL } from "../utils/apiUrl";
 
+// ---------- colour-wise stock helpers ----------
+const getColorStock = (color) =>
+  (color?.sizes || []).reduce(
+    (sum, size) => sum + Math.max(Number(size?.stock || 0), 0),
+    0
+  );
+
+const getColorThreshold = (color) => {
+  const parsed = Number(color?.lowStockThreshold);
+
+  return color?.lowStockThreshold !== undefined &&
+    color?.lowStockThreshold !== null &&
+    Number.isFinite(parsed) &&
+    parsed >= 0
+    ? parsed
+    : 5;
+};
+
+const getFirstInStockSizeIndex = (color) => {
+  const index = (color?.sizes || []).findIndex(
+    (size) => Number(size?.stock) > 0
+  );
+
+  return index >= 0 ? index : 0;
+};
+
 export default function ProductDetails() {
   const { id } = useParams();
 
@@ -91,8 +117,29 @@ const [
         const foundProduct = productData.product;
         setProduct(foundProduct);
 
+        // Start on the first colour that is still in stock
+        const firstAvailableColorIndex = Math.max(
+          (foundProduct.colors || []).findIndex(
+            (color) => getColorStock(color) > 0
+          ),
+          0
+        );
+
+        const defaultColor =
+          foundProduct.colors?.[firstAvailableColorIndex];
+
+        setSelectedColorIndex(firstAvailableColorIndex);
+        setSelectedSizeIndex(
+          getFirstInStockSizeIndex(defaultColor)
+        );
+        setColorStartIndex(
+          firstAvailableColorIndex >= 4
+            ? firstAvailableColorIndex - 3
+            : 0
+        );
+
         const firstImage =
-          foundProduct.colors?.[0]?.images?.[0] ||
+          defaultColor?.images?.[0] ||
           foundProduct.images?.[0]?.url ||
           foundProduct.images?.[0] ||
           foundProduct.image ||
@@ -265,8 +312,18 @@ try {
   };
 
   const handleColorSelect = (actualIndex) => {
+    // Out-of-stock colours cannot be selected
+    if (getColorStock(product.colors?.[actualIndex]) <= 0) {
+      showPopupMessage(
+        `${product.colors?.[actualIndex]?.colorName || "This colour"} is out of stock ❌`
+      );
+      return;
+    }
+
     setSelectedColorIndex(actualIndex);
-    setSelectedSizeIndex(0);
+    setSelectedSizeIndex(
+      getFirstInStockSizeIndex(product.colors?.[actualIndex])
+    );
 
     const image =
       product.colors?.[actualIndex]?.images?.[0] ||
@@ -283,6 +340,13 @@ try {
 
     if (!selectedColor) {
       showPopupMessage("Please select color ❌");
+      return;
+    }
+
+    if (getColorStock(selectedColor) <= 0) {
+      showPopupMessage(
+        `${selectedColor.colorName} is out of stock ❌`
+      );
       return;
     }
 
@@ -504,20 +568,38 @@ try {
                   visibleColors.map((color, index) => {
                     const actualIndex = colorStartIndex + index;
 
+                    const colorOutOfStock =
+                      getColorStock(color) <= 0;
+
                     return (
                       <button
                         key={actualIndex}
                         onClick={() => handleColorSelect(actualIndex)}
-                        title={color.colorName}
-                        className={`w-10 h-10 sm:w-16 sm:h-16 rounded-full border-2 sm:border-4 shrink-0 transition ${
+                        disabled={colorOutOfStock}
+                        title={
+                          colorOutOfStock
+                            ? `${color.colorName} - Out of stock`
+                            : color.colorName
+                        }
+                        className={`relative overflow-hidden w-10 h-10 sm:w-16 sm:h-16 rounded-full border-2 sm:border-4 shrink-0 transition ${
                           selectedColorIndex === actualIndex
                             ? "border-black scale-110"
                             : "border-gray-300"
+                        } ${
+                          colorOutOfStock
+                            ? "opacity-40 cursor-not-allowed"
+                            : ""
                         }`}
                         style={{
                           backgroundColor: getColorValue(color),
                         }}
-                      ></button>
+                      >
+                        {colorOutOfStock && (
+                          <span className="absolute inset-0 flex items-center justify-center">
+                            <span className="block w-[140%] h-0.5 bg-red-600 rotate-45"></span>
+                          </span>
+                        )}
+                      </button>
                     );
                   })
                 ) : (
@@ -543,6 +625,29 @@ try {
                 <FaArrowRight size={13} />
               </button>
             </div>
+
+            {selectedColor && (
+              <p className="mt-3 text-xs sm:text-base font-semibold">
+                <span className="text-gray-700">
+                  {selectedColor.colorName}
+                </span>
+
+                {getColorStock(selectedColor) <= 0 ? (
+                  <span className="ml-2 text-red-600">
+                    Out of stock
+                  </span>
+                ) : getColorStock(selectedColor) <=
+                  getColorThreshold(selectedColor) ? (
+                  <span className="ml-2 text-orange-600">
+                    Only {getColorStock(selectedColor)} left in this colour
+                  </span>
+                ) : (
+                  <span className="ml-2 text-green-600">
+                    In stock
+                  </span>
+                )}
+              </p>
+            )}
           </div>
 
           <div className="mt-5 sm:mt-8">

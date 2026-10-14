@@ -1182,6 +1182,7 @@ const [
               <p>Kids</p>
               <p>Cosmetics</p>
               <p>Jewellery</p>
+              <p>New Born</p>
             </div>
           </div>
 

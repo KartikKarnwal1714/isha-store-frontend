@@ -130,62 +130,72 @@ export default function Brands() {
         )}
       </section>
 
-      {/* BRAND IMAGE CARDS */}
 
-      <section className="px-4 sm:px-8 pb-10 sm:pb-20">
-        <div className="mb-5 sm:mb-10">
-          <h2 className="text-2xl sm:text-4xl font-black">
-            Trending Brand Collections
-          </h2>
+{/* BRAND IMAGE CARDS */}
 
-          <p className="text-gray-500 mt-1.5 sm:mt-3 text-sm sm:text-base">
-            Discover premium fashion, cosmetics and lifestyle brands
-          </p>
-        </div>
+<section className="px-4 sm:px-8 pb-10 sm:pb-20">
+  <div className="mb-5 sm:mb-10">
+    <h2 className="text-2xl sm:text-4xl font-black">
+      Trending Brand Collections
+    </h2>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-8">
-          {brands.map((brand) => (
-            <Link
-              key={brand._id}
-              to={`/brand/${brand.name}`}
-              className="bg-white rounded-2xl sm:rounded-[35px] border border-orange-100 overflow-hidden shadow-md hover:shadow-2xl transition duration-500 group"
+    <p className="text-gray-500 mt-2 text-sm sm:text-base">
+      Discover premium fashion, cosmetics and lifestyle brands
+    </p>
+  </div>
+
+  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 lg:gap-8">
+    {brands.map((brand) => (
+      <Link
+        key={brand._id}
+        to={`/brand/${brand.name}`}
+        className="brand-card group min-w-0 bg-white rounded-2xl sm:rounded-3xl border border-orange-100 overflow-hidden shadow-md hover:shadow-xl transition duration-300"
+      >
+        {/* BRAND LOGO AREA */}
+
+        <div className="brand-logo-area relative w-full flex items-center justify-center overflow-hidden bg-[#f1f1f1]">
+          {brand.brandImage && (
+            <img
+              src={brand.brandImage}
+              alt={`${brand.name} logo`}
+              className="brand-logo"
+            />
+          )}
+
+          <div className="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+            <h3
+              className="brand-overlay-name text-xl sm:text-2xl font-bold text-center"
+              style={{
+                color: brand.nameColor || "#ffffff",
+                textShadow: "0 2px 8px rgba(0,0,0,0.45)",
+              }}
             >
-              <div className="relative h-[130px] sm:h-[350px] overflow-hidden">
-                <img
-                  src={brand.brandImage}
-                  alt={brand.name}
-                  className="h-full w-full object-cover group-hover:scale-110 transition duration-500"
-                />
-
-                <div className="absolute inset-0 bg-black/40 flex items-center justify-center p-2 sm:p-5">
-                  <h3
-                    className="text-base sm:text-4xl font-black text-center"
-                    style={{
-                      color: brand.nameColor || "#ffffff",
-                    }}
-                  >
-                    {brand.name}
-                  </h3>
-                </div>
-              </div>
-
-              <div className="p-2.5 sm:p-6">
-                <h3 className="text-xs sm:text-2xl font-bold line-clamp-1">
-                  {brand.name}
-                </h3>
-
-                <p className="text-gray-500 text-[10px] sm:text-base mt-1 sm:mt-2 line-clamp-1">
-                  {brand.tagline || "Premium Collection"}
-                </p>
-
-                <button className="mt-2 sm:mt-5 bg-[#7c3aed] text-white text-[10px] sm:text-base px-3 py-1.5 sm:px-6 sm:py-3 rounded-full w-full sm:w-auto">
-                  View Products
-                </button>
-              </div>
-            </Link>
-          ))}
+              {brand.name}
+            </h3>
+          </div>
         </div>
-      </section>
+
+        {/* BRAND DETAILS */}
+
+        <div className="p-4 sm:p-5">
+          <h3 className="text-lg sm:text-xl font-bold truncate text-black">
+            {brand.name}
+          </h3>
+
+          <p className="text-gray-500 text-sm mt-2 line-clamp-2 min-h-10">
+            {brand.tagline || "Premium Collection"}
+          </p>
+
+          <span className="inline-flex items-center justify-center mt-4 bg-[#7c3aed] text-white text-sm font-semibold px-5 py-2.5 rounded-full group-hover:bg-black transition">
+            View Products
+          </span>
+        </div>
+      </Link>
+    ))}
+  </div>
+</section>
+
+
 
       {/* FOOTER */}
 
