@@ -12,6 +12,32 @@ import {
   FaTimes,
 } from "react-icons/fa";
 
+// Route each homepage category to its real category/product listing page.
+// Categories that are not tied to a single department use the store search page.
+const getCategoryDestination = (title) => {
+  const clothingSubcategories = {
+    "T-Shirts": "/men/products/T-Shirts",
+    "Lowers": "/men/products/Lowers",
+    "Swimming Costumes": "/men/products/Swimming%20Costumes",
+    "Jeans": "/men/products/Jeans",
+    "Cargo Pants": "/men/products/Cargo%20Pants",
+    "Gym Fit": "/men/products/Gym%20Lowers",
+    "Caps": "/men/products/Caps",
+    "Towels": "/men/products/Towels",
+    "Bottles": "/men/products/Bottles",
+  };
+
+  const cosmeticsSubcategories = {
+    "Shampoo": "/cosmetics/products/women/Shampoo",
+    "Face Cream": "/cosmetics/products/women/Face%20Cream",
+    "Perfumes": "/cosmetics/products/women/Perfumes",
+    "Body Wash": "/cosmetics/products/women/Body%20Wash",
+    "Makeup": "/cosmetics/products/women/Makeup",
+  };
+
+  return clothingSubcategories[title] || cosmeticsSubcategories[title] || `/search?search=${encodeURIComponent(title)}`;
+};
+
 const getProductImage = (product) => {
   return (
     product.colors?.[0]?.images?.[0] ||
@@ -52,8 +78,10 @@ const ProductSlider = ({
   return (
     <div className="relative">
       <button
+        type="button"
+        aria-label="Scroll products left"
         onClick={() => {
-          document.getElementById(id).scrollBy({
+          document.getElementById(id)?.scrollBy({
             left: -500,
             behavior: "smooth",
           });
@@ -64,8 +92,10 @@ const ProductSlider = ({
       </button>
 
       <button
+        type="button"
+        aria-label="Scroll products right"
         onClick={() => {
-          document.getElementById(id).scrollBy({
+          document.getElementById(id)?.scrollBy({
             left: 500,
             behavior: "smooth",
           });
@@ -86,11 +116,18 @@ const ProductSlider = ({
           >
             <div className="bg-[#fff7ed] rounded-2xl sm:rounded-[35px] overflow-hidden shadow-lg">
               <div className="overflow-hidden relative">
-                <img
-                  src={getProductImage(product)}
-                  alt=""
-                  className="h-[160px] sm:h-[260px] lg:h-[330px] w-full object-cover group-hover:scale-105 duration-500"
-                />
+                <Link
+                  to={`/product/${product._id}`}
+                  aria-label={`View ${product.title || product.name || "product"}`}
+                  className="block"
+                >
+                  <img
+                    src={getProductImage(product)}
+                    alt={product.title || product.name || "Product"}
+                    className="h-[160px] sm:h-[260px] lg:h-[330px] w-full object-cover group-hover:scale-105 duration-500"
+                    onError={(event) => { event.currentTarget.src = "https://placehold.co/500x600?text=Product"; }}
+                  />
+                </Link>
 
                 <button
                   onClick={() => onToggleWishlist(product)}
@@ -105,9 +142,11 @@ const ProductSlider = ({
               </div>
 
               <div className="p-2.5 sm:p-5">
-                <h3 className="font-bold text-sm sm:text-xl line-clamp-1">
-                  {product.title || product.name}
-                </h3>
+                <Link to={`/product/${product._id}`} className="block hover:text-[#7c3aed] transition">
+                  <h3 className="font-bold text-sm sm:text-xl line-clamp-1">
+                    {product.title || product.name}
+                  </h3>
+                </Link>
 
                 <p className="text-gray-500 text-xs sm:text-sm mt-1 line-clamp-1">
                   {product.brand}
@@ -166,6 +205,8 @@ const [
     show: false,
     text: "",
   });
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterMessage, setNewsletterMessage] = useState("");
 
   const showPopupMessage = (message) => {
     setPopup({ show: true, text: message });
@@ -637,13 +678,14 @@ const [
     const defaultColor = getDefaultColor(product);
     const defaultSize = getDefaultSize(product);
 
-    if (!defaultColor || !defaultSize) {
-      showPopupMessage("Product options are not available ❌");
+    if (defaultSize && Number(defaultSize.stock) <= 0) {
+      showPopupMessage("Product out of stock ❌");
       return;
     }
 
-    if (Number(defaultSize.stock) <= 0) {
-      showPopupMessage("Product out of stock ❌");
+    const resolvedPrice = Number(defaultSize?.price || product.minimumPrice || product.price || 0);
+    if (!resolvedPrice) {
+      showPopupMessage("Price is not available for this product ❌");
       return;
     }
 
@@ -651,17 +693,18 @@ const [
       ...product,
       title: product.name,
       image: getProductImage(product),
-      selectedColor: defaultColor.colorName || "Default",
-      selectedSize: defaultSize.size || "Default",
-      price: Number(defaultSize.price) > 0 ? defaultSize.price : product.price,
+      selectedColor: defaultColor?.colorName || "Default",
+      selectedSize: defaultSize?.size || "Default",
+      price: resolvedPrice,
       originalPrice:
-        Number(defaultSize.originalPrice) > 0
+        Number(defaultSize?.originalPrice) > 0
           ? defaultSize.originalPrice
-          : product.originalPrice,
+          : (product.minimumOriginalPrice || product.originalPrice),
       quantity: 1,
     });
 
-    const customer = JSON.parse(localStorage.getItem("customer"));
+    let customer = null;
+    try { customer = JSON.parse(localStorage.getItem("customer") || "null"); } catch { customer = null; }
 
     if (customer?._id) {
       try {
@@ -669,8 +712,8 @@ const [
           userId: customer._id,
           productId: product._id,
           quantity: 1,
-          color: defaultColor.colorName || "Default",
-          size: defaultSize.size || "Default",
+          color: defaultColor?.colorName || "Default",
+          size: defaultSize?.size || "Default",
         });
       } catch (error) {
         console.log("Cart API error:", error);
@@ -681,51 +724,46 @@ const [
   };
 
   const toggleWishlist = async (product) => {
-    const customer = JSON.parse(localStorage.getItem("customer"));
-
-    if (!customer?._id) {
-      navigate("/login");
-      return;
+    let customer = null;
+    try {
+      customer = JSON.parse(localStorage.getItem("customer") || "null");
+    } catch {
+      customer = null;
     }
 
-    const exists = wishlistItems.find((item) => item._id === product._id);
+    const exists = wishlistItems.some((item) => item._id === product._id);
     const defaultSize = getDefaultSize(product);
 
-    try {
-      if (exists) {
-        removeFromWishlist(product._id);
+    // Update the UI immediately. The wishlist remains usable even when the
+    // backend is stopped or the customer is browsing as a guest.
+    if (exists) {
+      removeFromWishlist(product._id);
+      showPopupMessage("Removed from Wishlist ❌");
+    } else {
+      addToWishlist({
+        ...product,
+        title: product.title || product.name,
+        image: getProductImage(product),
+        price: Number(defaultSize?.price) > 0
+          ? defaultSize.price
+          : (product.minimumPrice || product.price || 0),
+        originalPrice: Number(defaultSize?.originalPrice) > 0
+          ? defaultSize.originalPrice
+          : (product.minimumOriginalPrice || product.originalPrice || 0),
+      });
+      showPopupMessage("Added to Wishlist ❤️");
+    }
 
-        await axios.post(`${API_URL}/wishlist/remove`, {
+    if (customer?._id) {
+      try {
+        await axios.post(`${API_URL}/wishlist/${exists ? "remove" : "add"}`, {
           userId: customer._id,
           productId: product._id,
         });
-
-        showPopupMessage("Removed from Wishlist ❌");
-      } else {
-        addToWishlist({
-          ...product,
-          title: product.name,
-          image: getProductImage(product),
-          price:
-            Number(defaultSize?.price) > 0
-              ? defaultSize.price
-              : product.price,
-          originalPrice:
-            Number(defaultSize?.originalPrice) > 0
-              ? defaultSize.originalPrice
-              : product.originalPrice,
-        });
-
-        await axios.post(`${API_URL}/wishlist/add`, {
-          userId: customer._id,
-          productId: product._id,
-        });
-
-        showPopupMessage("Added to Wishlist ❤️");
+      } catch (error) {
+        // Local wishlist still works; log API issues for developer debugging.
+        console.warn("Wishlist sync unavailable; saved locally:", error.message);
       }
-    } catch (error) {
-      console.log("Wishlist API error:", error);
-      showPopupMessage("Wishlist update failed ❌");
     }
   };
 
@@ -847,16 +885,12 @@ const [
             </p>
 
             <div className="flex flex-wrap gap-3 sm:gap-5 mt-5 sm:mt-9">
-              <Link to="/men">
-                <button className="bg-yellow-300 text-black px-5 py-2.5 sm:px-10 sm:py-4 text-sm sm:text-base rounded-full font-bold hover:bg-white transition">
-                  Shop Now
-                </button>
+              <Link to="/men" className="inline-flex items-center justify-center bg-yellow-300 text-black px-5 py-2.5 sm:px-10 sm:py-4 text-sm sm:text-base rounded-full font-bold hover:bg-white transition">
+                Shop Now
               </Link>
 
-              <Link to="/cosmetics">
-                <button className="border border-white text-white px-5 py-2.5 sm:px-10 sm:py-4 text-sm sm:text-base rounded-full font-bold hover:bg-white hover:text-black transition">
-                  Explore Store
-                </button>
+              <Link to="/cosmetics" className="inline-flex items-center justify-center border border-white text-white px-5 py-2.5 sm:px-10 sm:py-4 text-sm sm:text-base rounded-full font-bold hover:bg-white hover:text-black transition">
+                Explore Store
               </Link>
             </div>
           </div>
@@ -905,8 +939,10 @@ const [
 
         <div className="relative">
           <button
+            type="button"
+            aria-label="Scroll categories left"
             onClick={() => {
-              document.getElementById("categorySlider").scrollBy({
+              document.getElementById("categorySlider")?.scrollBy({
                 left: -500,
                 behavior: "smooth",
               });
@@ -917,8 +953,10 @@ const [
           </button>
 
           <button
+            type="button"
+            aria-label="Scroll categories right"
             onClick={() => {
-              document.getElementById("categorySlider").scrollBy({
+              document.getElementById("categorySlider")?.scrollBy({
                 left: 500,
                 behavior: "smooth",
               });
@@ -935,6 +973,10 @@ const [
             {featuredCategories.map((item, index) => (
               <div
                 key={index}
+                onClick={() => navigate(getCategoryDestination(item.title))}
+                role="link"
+                tabIndex={0}
+                onKeyDown={(event) => { if (event.key === "Enter") navigate(getCategoryDestination(item.title)); }}
                 className="min-w-[46%] max-w-[46%] sm:min-w-[30%] sm:max-w-[30%] lg:min-w-[22%] lg:max-w-[22%] flex-shrink-0 group cursor-pointer"
               >
                 <div className="relative h-[200px] sm:h-[320px] lg:h-[430px] rounded-2xl sm:rounded-[35px] overflow-hidden bg-white shadow-xl">
@@ -949,7 +991,11 @@ const [
                   <div className="absolute bottom-3 left-3 sm:bottom-8 sm:left-8 text-white">
                     <h3 className="text-base sm:text-3xl font-black">{item.title}</h3>
 
-                    <button className="mt-2 sm:mt-4 bg-yellow-300 text-black px-3 py-1.5 sm:px-5 sm:py-2 rounded-full text-xs sm:text-base font-bold hover:bg-white transition">
+                    <button
+                      type="button"
+                      onClick={(event) => { event.stopPropagation(); navigate(getCategoryDestination(item.title)); }}
+                      className="mt-2 sm:mt-4 bg-yellow-300 text-black px-3 py-1.5 sm:px-5 sm:py-2 rounded-full text-xs sm:text-base font-bold hover:bg-white transition"
+                    >
                       Shop Now
                     </button>
                   </div>
@@ -971,9 +1017,12 @@ const [
         {showMoreProducts && (
           <div className="mt-8 sm:mt-16 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-6">
             {moreCategories.map((item, index) => (
-              <div
+              <button
+                type="button"
                 key={index}
-                className="relative h-[140px] sm:h-[280px] rounded-2xl sm:rounded-[30px] overflow-hidden shadow-xl group"
+                onClick={() => navigate(getCategoryDestination(item.title))}
+                aria-label={`Shop ${item.title}`}
+                className="relative h-[140px] sm:h-[280px] rounded-2xl sm:rounded-[30px] overflow-hidden shadow-xl group text-left"
               >
                 <img
                   src={item.image}
@@ -986,7 +1035,7 @@ const [
                 <div className="absolute bottom-3 left-3 sm:bottom-6 sm:left-5 text-white">
                   <h3 className="text-sm sm:text-2xl font-black">{item.title}</h3>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         )}
@@ -1176,39 +1225,63 @@ const [
           <div>
             <h3 className="font-bold mb-5">Shop</h3>
 
-            <div className="space-y-4 text-gray-300 text-sm">
-              <p>Men</p>
-              <p>Women</p>
-              <p>Kids</p>
-              <p>Cosmetics</p>
-              <p>Jewellery</p>
-              <p>New Born</p>
+            <div className="space-y-4 text-gray-300 text-sm flex flex-col items-start">
+              {[["Men", "/men"], ["Women", "/women"], ["Kids", "/kids"], ["Cosmetics", "/cosmetics"], ["Jewellery", "/jewellery"], ["New Born", "/newborn"], ["Brands", "/brands"]].map(([label, to]) => (
+                <Link key={to} to={to} className="hover:text-yellow-300 transition">{label}</Link>
+              ))}
             </div>
           </div>
 
           <div>
             <h3 className="font-bold mb-5">Support</h3>
 
-            <div className="space-y-4 text-gray-300 text-sm">
-              <p>FAQs</p>
-              <p>Shipping</p>
-              <p>Returns</p>
-              <p>Contact Us</p>
+            <div className="space-y-4 text-gray-300 text-sm flex flex-col items-start">
+              <Link to="/help" className="hover:text-yellow-300 transition">FAQs & Help</Link>
+              <Link to="/help" className="hover:text-yellow-300 transition">Shipping & Returns</Link>
+              <Link to="/help" className="hover:text-yellow-300 transition">Contact Us</Link>
+              <Link to="/my-orders" className="hover:text-yellow-300 transition">Track My Order</Link>
             </div>
           </div>
 
           <div>
             <h3 className="font-bold mb-5">Newsletter</h3>
 
-            <input
-              type="email"
-              placeholder="Enter your email"
-              className="w-full px-5 py-4 rounded-2xl text-black outline-none"
-            />
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                const email = newsletterEmail.trim();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                  setNewsletterMessage("Please enter a valid email address.");
+                  return;
+                }
+                try {
+                  const saved = JSON.parse(localStorage.getItem("ogyNewsletterEmails") || "[]");
+                  const existing = Array.isArray(saved) ? saved : [];
+                  if (!existing.includes(email)) existing.push(email);
+                  localStorage.setItem("ogyNewsletterEmails", JSON.stringify(existing));
+                  setNewsletterMessage("Thanks for subscribing!");
+                  setNewsletterEmail("");
+                } catch (error) {
+                  console.error("Newsletter subscription could not be saved:", error);
+                  setNewsletterMessage("Subscription could not be saved in this browser. Please try again.");
+                }
+              }}
+            >
+              <input
+                type="email"
+                required
+                value={newsletterEmail}
+                onChange={(event) => setNewsletterEmail(event.target.value)}
+                placeholder="Enter your email"
+                aria-label="Email address for newsletter"
+                className="w-full px-5 py-4 rounded-2xl text-black outline-none"
+              />
 
-            <button className="mt-5 w-full bg-yellow-300 text-black py-4 rounded-2xl font-semibold hover:bg-white transition">
-              Subscribe
-            </button>
+              <button type="submit" className="mt-5 w-full bg-yellow-300 text-black py-4 rounded-2xl font-semibold hover:bg-white transition">
+                Subscribe
+              </button>
+              {newsletterMessage && <p role="status" className="mt-3 text-sm text-yellow-200">{newsletterMessage}</p>}
+            </form>
           </div>
         </div>
 

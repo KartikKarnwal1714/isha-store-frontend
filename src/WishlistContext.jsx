@@ -1,9 +1,17 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 const WishlistContext = createContext();
 
 export const WishlistProvider = ({ children }) => {
-  const [wishlistItems, setWishlistItems] = useState([]);
+  const [wishlistItems, setWishlistItems] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("wishlistItems") || "[]"); }
+    catch { return []; }
+  });
+
+  useEffect(() => {
+    try { localStorage.setItem("wishlistItems", JSON.stringify(wishlistItems)); }
+    catch (error) { console.error("Could not save wishlist", error); }
+  }, [wishlistItems]);
 
   const addToWishlist = (product) => {
     const exists = wishlistItems.find(
@@ -11,14 +19,12 @@ export const WishlistProvider = ({ children }) => {
     );
 
     if (!exists) {
-      setWishlistItems([...wishlistItems, product]);
+      setWishlistItems((items) => [...items, product]);
     }
   };
 
   const removeFromWishlist = (id) => {
-    setWishlistItems(
-      wishlistItems.filter((item) => item._id !== id)
-    );
+    setWishlistItems((items) => items.filter((item) => item._id !== id));
   };
 
   return (

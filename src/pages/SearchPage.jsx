@@ -11,7 +11,7 @@ import {
 import Navbar from "../components/Navbar";
 
 export default function SearchProduct() {
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get("search") || "");
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
 
