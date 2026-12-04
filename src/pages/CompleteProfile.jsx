@@ -1,5 +1,14 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  FaUser,
+  FaPhone,
+  FaEnvelope,
+  FaMapMarkerAlt,
+  FaArrowLeft,
+  FaCheckCircle,
+} from "react-icons/fa";
 
 import api from "../api/client";
 
@@ -50,9 +59,6 @@ export default function CompleteProfile() {
         JSON.stringify(res.data.user)
       );
 
-      // Use the address they just entered as the delivery
-      // location shown across the site, so they don't have
-      // to enter it again on the homepage location bar.
       localStorage.setItem(
         "deliveryLocation",
         JSON.stringify({
@@ -74,91 +80,163 @@ export default function CompleteProfile() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fff7ed] px-6 py-10">
-      <div className="max-w-4xl mx-auto bg-white rounded-[35px] border border-orange-100 shadow-xl overflow-hidden">
-        <div className="bg-[#7c3aed] text-white px-10 py-10">
-          <h1 className="text-4xl font-black">
-            Complete Your Profile
-          </h1>
-          <p className="text-gray-300 mt-2">
-            Add your details once for faster checkout and delivery.
-          </p>
-        </div>
+    <div className="min-h-screen bg-[#faf9f6] px-4 py-8 sm:px-6 sm:py-12">
+      <div className="max-w-4xl mx-auto">
 
-        <div className="p-10 grid md:grid-cols-2 gap-5">
-          <Input
-            label="Full Name *"
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-          />
+        <button
+          onClick={() => navigate(-1)}
+          className="flex items-center gap-2 text-sm font-semibold text-[#5e6450] hover:text-[#30362c] transition mb-6"
+        >
+          <FaArrowLeft />
+          Go Back
+        </button>
 
-          <Input
-            label="Phone Number *"
-            name="phone"
-            value={form.phone}
-            onChange={handleChange}
-            disabled
-          />
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#e4e1da] shadow-sm overflow-hidden">
 
-          <Input
-            label="Email"
-            name="email"
-            value={form.email}
-            onChange={handleChange}
-          />
+          {/* Header */}
 
-          <Input
-            label="House / Street / Area *"
-            name="address"
-            value={form.address}
-            onChange={handleChange}
-          />
+          <div className="bg-[#30362c] px-6 py-9 sm:px-10 sm:py-12 text-white">
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center">
+                <FaUser className="text-[#d5b49a] text-lg" />
+              </div>
 
-          <Input
-            label="City *"
-            name="city"
-            value={form.city}
-            onChange={handleChange}
-          />
+              <span className="text-xs uppercase tracking-[0.22em] text-[#d5b49a] font-semibold">
+                OGY Store
+              </span>
+            </div>
 
-          <Input
-            label="State *"
-            name="state"
-            value={form.state}
-            onChange={handleChange}
-          />
+            <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl leading-tight">
+              Complete Your Profile
+            </h1>
 
-          <Input
-            label="Pincode *"
-            name="pincode"
-            value={form.pincode}
-            onChange={handleChange}
-          />
+            <p className="text-sm sm:text-base text-white/65 mt-3 max-w-xl leading-relaxed">
+              Add your personal and delivery details once for a smoother shopping and checkout experience.
+            </p>
+          </div>
 
-          <Input
-            label="Landmark"
-            name="landmark"
-            value={form.landmark}
-            onChange={handleChange}
-          />
+          {/* Form */}
 
-          <button
-            onClick={handleSave}
-            className="md:col-span-2 bg-[#7c3aed] text-white py-4 rounded-2xl font-bold hover:bg-[#1e1b4b] transition mt-5"
-          >
-            Save Profile
-          </button>
+          <div className="p-5 sm:p-8 md:p-10">
+
+            <div className="mb-8">
+              <h2 className="font-serif text-2xl text-[#30362c]">
+                Personal Information
+              </h2>
+
+              <p className="text-sm text-[#77766f] mt-2">
+                Fields marked with * are required.
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-x-6 gap-y-6">
+
+              <Input
+                label="Full Name *"
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                icon={<FaUser />}
+                placeholder="Enter your full name"
+              />
+
+              <Input
+                label="Phone Number *"
+                name="phone"
+                value={form.phone}
+                onChange={handleChange}
+                disabled
+                icon={<FaPhone />}
+              />
+
+              <Input
+                label="Email Address"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+                icon={<FaEnvelope />}
+                placeholder="Enter your email"
+              />
+
+              <Input
+                label="House / Street / Area *"
+                name="address"
+                value={form.address}
+                onChange={handleChange}
+                icon={<FaMapMarkerAlt />}
+                placeholder="Enter your full address"
+              />
+
+              <Input
+                label="City *"
+                name="city"
+                value={form.city}
+                onChange={handleChange}
+                placeholder="Enter your city"
+              />
+
+              <Input
+                label="State *"
+                name="state"
+                value={form.state}
+                onChange={handleChange}
+                placeholder="Enter your state"
+              />
+
+              <Input
+                label="Pincode *"
+                name="pincode"
+                value={form.pincode}
+                onChange={handleChange}
+                placeholder="Enter 6-digit pincode"
+              />
+
+              <Input
+                label="Landmark"
+                name="landmark"
+                value={form.landmark}
+                onChange={handleChange}
+                placeholder="Nearby landmark (optional)"
+              />
+
+            </div>
+
+            {/* Save Button */}
+
+            <div className="mt-9 pt-7 border-t border-[#e4e1da]">
+              <button
+                onClick={handleSave}
+                className="w-full sm:w-auto flex items-center justify-center gap-3 bg-[#30362c] text-white px-10 py-4 rounded-full text-sm font-semibold tracking-wide hover:bg-[#5e6450] transition-all duration-300"
+              >
+                <FaCheckCircle />
+                Save Profile
+              </button>
+
+              <p className="text-xs text-[#8a887f] mt-4 leading-relaxed">
+                Your details will be used to make future deliveries and checkout easier.
+              </p>
+            </div>
+
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-function Input({ label, name, value, onChange, disabled }) {
+function Input({
+  label,
+  name,
+  value,
+  onChange,
+  disabled,
+  icon,
+  placeholder,
+}) {
   return (
     <div>
-      <label className="text-sm text-gray-500 font-semibold">
+      <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#5e6450]">
+        {icon && <span className="text-[#a66b4f]">{icon}</span>}
         {label}
       </label>
 
@@ -168,7 +246,8 @@ function Input({ label, name, value, onChange, disabled }) {
         value={value}
         onChange={onChange}
         disabled={disabled}
-        className="w-full border px-5 py-4 rounded-2xl mt-2 outline-none disabled:bg-[#fff7ed]"
+        placeholder={placeholder}
+        className="w-full mt-2 px-4 py-3.5 rounded-xl border border-[#e4e1da] bg-[#faf9f6] text-[#30362c] text-sm placeholder:text-[#aaa79e] outline-none transition-all duration-200 focus:border-[#5e6450] focus:ring-2 focus:ring-[#5e6450]/10 disabled:bg-[#f1efe9] disabled:text-[#77766f] disabled:cursor-not-allowed"
       />
     </div>
   );

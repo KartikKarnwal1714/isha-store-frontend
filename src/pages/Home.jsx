@@ -51,8 +51,7 @@ const getProductImage = (product) => {
 const getProductPrice = (product) => {
   return Number(
     product.minimumPrice ||
-      product.colors?.[0]?.sizes?.[0]
-        ?.price ||
+      product.colors?.[0]?.sizes?.[0]?.price ||
       product.price ||
       0
   );
@@ -61,8 +60,7 @@ const getProductPrice = (product) => {
 const getProductOriginalPrice = (product) => {
   return Number(
     product.minimumOriginalPrice ||
-      product.colors?.[0]?.sizes?.[0]
-        ?.originalPrice ||
+      product.colors?.[0]?.sizes?.[0]?.originalPrice ||
       product.originalPrice ||
       0
   );
@@ -86,7 +84,7 @@ const ProductSlider = ({
             behavior: "smooth",
           });
         }}
-        className="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 z-20 bg-white shadow-xl hover:bg-[#7c3aed] hover:text-white transition w-14 h-14 rounded-full text-2xl items-center justify-center"
+        className="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 z-20 bg-[#faf9f6] border border-[#e4e1da] text-[#30362c] shadow-md hover:bg-[#30362c] hover:text-white transition w-11 h-11 rounded-full items-center justify-center"
       >
         ❮
       </button>
@@ -100,22 +98,22 @@ const ProductSlider = ({
             behavior: "smooth",
           });
         }}
-        className="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 z-20 bg-white shadow-xl hover:bg-[#7c3aed] hover:text-white transition w-14 h-14 rounded-full text-2xl items-center justify-center"
+        className="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 z-20 bg-[#faf9f6] border border-[#e4e1da] text-[#30362c] shadow-md hover:bg-[#30362c] hover:text-white transition w-11 h-11 rounded-full items-center justify-center"
       >
         ❯
       </button>
 
       <div
         id={id}
-        className="flex gap-3 sm:gap-6 overflow-x-auto scroll-smooth scrollbar-hide pb-4"
+        className="flex gap-3 sm:gap-5 overflow-x-auto scroll-smooth scrollbar-hide pb-5"
       >
         {products.map((product, index) => (
           <div
             key={product._id || index}
             className="min-w-[46%] max-w-[46%] sm:min-w-[30%] sm:max-w-[30%] lg:min-w-[22%] lg:max-w-[22%] flex-shrink-0 group"
           >
-            <div className="bg-[#fff7ed] rounded-2xl sm:rounded-[35px] overflow-hidden shadow-lg">
-              <div className="overflow-hidden relative">
+            <div className="h-full bg-white border border-[#e8e5de] overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+              <div className="overflow-hidden relative bg-[#f1efe9]">
                 <Link
                   to={`/product/${product._id}`}
                   aria-label={`View ${product.title || product.name || "product"}`}
@@ -124,51 +122,54 @@ const ProductSlider = ({
                   <img
                     src={getProductImage(product)}
                     alt={product.title || product.name || "Product"}
-                    className="h-[160px] sm:h-[260px] lg:h-[330px] w-full object-cover group-hover:scale-105 duration-500"
+                    className="h-[190px] sm:h-[280px] lg:h-[330px] w-full object-cover group-hover:scale-105 transition-transform duration-700"
                     onError={(event) => { event.currentTarget.src = "https://placehold.co/500x600?text=Product"; }}
                   />
                 </Link>
 
                 <button
+                  type="button"
+                  aria-label="Add or remove from wishlist"
                   onClick={() => onToggleWishlist(product)}
-                  className={`absolute top-2 right-2 sm:top-5 sm:right-5 w-8 h-8 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shadow-lg transition text-xs sm:text-base ${
+                  className={`absolute top-2 right-2 sm:top-4 sm:right-4 w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shadow-sm transition text-xs sm:text-sm ${
                     wishlistItems.find((item) => item._id === product._id)
-                      ? "bg-red-500 text-white"
-                      : "bg-white hover:bg-red-500 hover:text-white"
+                      ? "bg-[#a66b4f] text-white"
+                      : "bg-[#faf9f6] text-[#30362c] hover:bg-[#a66b4f] hover:text-white"
                   }`}
                 >
                   <FaHeart />
                 </button>
               </div>
 
-              <div className="p-2.5 sm:p-5">
-                <Link to={`/product/${product._id}`} className="block hover:text-[#7c3aed] transition">
-                  <h3 className="font-bold text-sm sm:text-xl line-clamp-1">
+              <div className="p-3 sm:p-5">
+                <Link to={`/product/${product._id}`} className="block hover:text-[#a66b4f] transition">
+                  <h3 className="font-semibold text-sm sm:text-base text-[#30362c] line-clamp-1">
                     {product.title || product.name}
                   </h3>
                 </Link>
 
-                <p className="text-gray-500 text-xs sm:text-sm mt-1 line-clamp-1">
+                <p className="text-[#85847c] text-xs sm:text-sm mt-1 line-clamp-1">
                   {product.brand}
                 </p>
 
-                <div className="mt-1 sm:mt-2">
-                  <p className="font-bold text-sm sm:text-lg text-[#7c3aed]">
+                <div className="mt-2 flex items-baseline gap-2 flex-wrap">
+                  <p className="font-semibold text-sm sm:text-base text-[#30362c]">
                     ₹{getProductPrice(product)}
                   </p>
 
                   {getProductOriginalPrice(product) > 0 && (
-                    <p className="text-xs sm:text-sm text-gray-400 line-through">
+                    <p className="text-xs sm:text-sm text-[#99968d] line-through">
                       ₹{getProductOriginalPrice(product)}
                     </p>
                   )}
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => onAddToCart(product)}
-                  className="mt-2 sm:mt-5 w-full bg-[#7c3aed] text-white py-1.5 sm:py-3 text-xs sm:text-base rounded-xl sm:rounded-2xl hover:bg-[#6d28d9] transition font-medium"
+                  className="mt-3 sm:mt-5 w-full bg-[#30362c] text-white py-2.5 sm:py-3 text-xs sm:text-sm tracking-wide hover:bg-[#5e6450] transition font-medium"
                 >
-                  Add To Cart
+                  Add to cart
                 </button>
               </div>
             </div>
@@ -183,22 +184,12 @@ export default function Home() {
   const [showMoreProducts, setShowMoreProducts] = useState(false);
   const [allProducts, setAllProducts] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
-  const [recommendedProducts, setRecommendedProducts] =
-  useState([]);
-
-const [
-  recommendationsLoading,
-  setRecommendationsLoading,
-] = useState(true);
-
-const [
-  recommendationMessage,
-  setRecommendationMessage,
-] = useState("");
+  const [recommendedProducts, setRecommendedProducts] = useState([]);
+  const [recommendationsLoading, setRecommendationsLoading] = useState(true);
+  const [recommendationMessage, setRecommendationMessage] = useState("");
 
   const { addToCart } = useCart();
   const { wishlistItems, addToWishlist, removeFromWishlist } = useWishlist();
-
   const navigate = useNavigate();
 
   const [popup, setPopup] = useState({
@@ -356,9 +347,7 @@ const [
     }
 
     // If the customer is logged in and already has a saved
-    // default address (e.g. from completing their profile,
-    // or on a fresh device with no cached location), use
-    // that instead of guessing from GPS.
+    // default address, use that instead of guessing from GPS.
     try {
       const savedCustomer = JSON.parse(
         localStorage.getItem("customer") || "null"
@@ -469,7 +458,6 @@ const [
     const fetchProducts = async () => {
       try {
         const { data } = await axios.get(`${API_URL}/products`);
-
         setAllProducts(Array.isArray(data) ? data : data.products || []);
       } catch (error) {
         console.log("Error fetching products", error);
@@ -483,88 +471,74 @@ const [
   }, []);
 
   useEffect(() => {
-  const fetchRecommendations = async () => {
-    let customer = null;
+    const fetchRecommendations = async () => {
+      let customer = null;
 
-    try {
-      customer = JSON.parse(
-        localStorage.getItem("customer") ||
-          "null"
-      );
-    } catch (error) {
-      console.error(
-        "Customer data parse error:",
-        error
-      );
-    }
-
-    try {
-      setRecommendationsLoading(true);
-
-      if (customer?._id) {
-        const response = await axios.get(
-          `${API_URL}/products/recommendations/customer/${customer._id}?limit=36`
+      try {
+        customer = JSON.parse(
+          localStorage.getItem("customer") || "null"
         );
-
-        const products = Array.isArray(
-          response.data?.recommendations
-        )
-          ? response.data.recommendations
-          : [];
-
-        setRecommendedProducts(products);
-
-        setRecommendationMessage(
-          response.data?.personalized
-            ? "Based on products you recently viewed"
-            : "Popular products selected for you"
-        );
-      } else {
-        const response = await axios.get(
-          `${API_URL}/products`,
-          {
-            params: {
-              inStock: true,
-              sort: "mostSold",
-              limit: 36,
-            },
-          }
-        );
-
-        const products = Array.isArray(
-          response.data
-        )
-          ? response.data
-          : Array.isArray(
-              response.data?.products
-            )
-          ? response.data.products
-          : [];
-
-        setRecommendedProducts(products);
-
-        setRecommendationMessage(
-          "Popular products you may like"
-        );
+      } catch (error) {
+        console.error("Customer data parse error:", error);
       }
-    } catch (error) {
-      console.error(
-        "Recommendation fetch error:",
-        error.response?.data ||
-          error.message
-      );
 
-      setRecommendedProducts([]);
-      setRecommendationMessage(
-        "Recommendations are currently unavailable"
-      );
-    } finally {
-      setRecommendationsLoading(false);
-    }
-  };
+      try {
+        setRecommendationsLoading(true);
 
-  fetchRecommendations();
-}, []);
+        if (customer?._id) {
+          const response = await axios.get(
+            `${API_URL}/products/recommendations/customer/${customer._id}?limit=36`
+          );
+
+          const products = Array.isArray(response.data?.recommendations)
+            ? response.data.recommendations
+            : [];
+
+          setRecommendedProducts(products);
+
+          setRecommendationMessage(
+            response.data?.personalized
+              ? "Based on products you recently viewed"
+              : "Popular products selected for you"
+          );
+        } else {
+          const response = await axios.get(
+            `${API_URL}/products`,
+            {
+              params: {
+                inStock: true,
+                sort: "mostSold",
+                limit: 36,
+              },
+            }
+          );
+
+          const products = Array.isArray(response.data)
+            ? response.data
+            : Array.isArray(response.data?.products)
+              ? response.data.products
+              : [];
+
+          setRecommendedProducts(products);
+          setRecommendationMessage("Popular products you may like");
+        }
+      } catch (error) {
+        console.error(
+          "Recommendation fetch error:",
+          error.response?.data || error.message
+        );
+
+        setRecommendedProducts([]);
+        setRecommendationMessage(
+          "Recommendations are currently unavailable"
+        );
+      } finally {
+        setRecommendationsLoading(false);
+      }
+    };
+
+    fetchRecommendations();
+  }, []);
 
   const featuredCategories = [
     {
@@ -704,7 +678,11 @@ const [
     });
 
     let customer = null;
-    try { customer = JSON.parse(localStorage.getItem("customer") || "null"); } catch { customer = null; }
+    try {
+      customer = JSON.parse(localStorage.getItem("customer") || "null");
+    } catch {
+      customer = null;
+    }
 
     if (customer?._id) {
       try {
@@ -734,8 +712,7 @@ const [
     const exists = wishlistItems.some((item) => item._id === product._id);
     const defaultSize = getDefaultSize(product);
 
-    // Update the UI immediately. The wishlist remains usable even when the
-    // backend is stopped or the customer is browsing as a guest.
+    // Update the UI immediately. The wishlist remains usable for guests too.
     if (exists) {
       removeFromWishlist(product._id);
       showPopupMessage("Removed from Wishlist ❌");
@@ -761,18 +738,17 @@ const [
           productId: product._id,
         });
       } catch (error) {
-        // Local wishlist still works; log API issues for developer debugging.
         console.warn("Wishlist sync unavailable; saved locally:", error.message);
       }
     }
   };
 
   return (
-    <div className="bg-[#fff7ed] min-h-screen text-[#1f2937] overflow-hidden pt-[64px] sm:pt-[90px]">
+    <div className="min-h-screen overflow-hidden bg-[#faf9f6] pt-[64px] text-[#30362c] sm:pt-[90px]">
       {popup.show && (
-        <div className="fixed inset-0 flex items-center justify-center z-[5000]">
-          <div className="bg-white px-10 py-6 rounded-[30px] shadow-2xl border border-orange-200 animate-bounce">
-            <h2 className="text-2xl font-black text-[#7c3aed]">
+        <div className="fixed inset-0 flex items-center justify-center z-[5000] pointer-events-none px-4">
+          <div className="bg-[#30362c] text-white px-7 sm:px-10 py-5 sm:py-6 shadow-2xl border border-white/20">
+            <h2 className="text-base sm:text-xl font-medium tracking-wide">
               {popup.text}
             </h2>
           </div>
@@ -781,14 +757,15 @@ const [
 
       <Navbar variant="home" />
 
-      <div className="px-4 sm:px-8 py-3 sm:py-5 border-b border-orange-100 bg-[#ffedd5] text-sm sm:text-base">
+      {/* Delivery location */}
+      <div className="px-4 sm:px-8 lg:px-12 py-3 sm:py-4 border-b border-[#e4e1da] bg-[#f1efe9] text-sm">
         {deliveryLocation && !editingLocation ? (
           <div className="flex flex-wrap items-center gap-3">
-            <FaMapMarkerAlt className="text-[#7c3aed] text-xl" />
+            <FaMapMarkerAlt className="text-[#5e6450] text-base" />
 
-            <p className="font-semibold">
+            <p className="text-[#77766f]">
               Delivering to:{" "}
-              <span className="font-black">
+              <span className="font-semibold text-[#30362c]">
                 {deliveryLocation.label}
                 {deliveryLocation.pincode
                   ? ` - ${deliveryLocation.pincode}`
@@ -802,20 +779,18 @@ const [
                 setDeliveryInput(deliveryLocation.label || "");
                 setEditingLocation(true);
               }}
-              className="ml-2 text-[#7c3aed] font-bold underline hover:no-underline"
+              className="ml-1 text-[#5e6450] font-semibold underline underline-offset-4 hover:text-[#a66b4f]"
             >
               Change
             </button>
           </div>
         ) : (
-          <div className="flex flex-col gap-2 w-full lg:max-w-xl">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-col gap-2 w-full lg:max-w-2xl">
+            <div className="flex items-center gap-2 sm:gap-3">
               <input
                 type="text"
                 value={deliveryInput}
-                onChange={(event) =>
-                  setDeliveryInput(event.target.value)
-                }
+                onChange={(event) => setDeliveryInput(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter") {
                     event.preventDefault();
@@ -823,14 +798,14 @@ const [
                   }
                 }}
                 placeholder="Enter delivery address, city or pincode"
-                className="w-full border border-orange-200 px-5 py-3 rounded-full outline-none focus:border-[#7c3aed] bg-white"
+                className="w-full border border-[#d9d5ca] px-4 sm:px-5 py-3 outline-none focus:border-[#5e6450] bg-[#faf9f6] text-[#30362c] placeholder:text-[#99968d]"
               />
 
               <button
                 type="button"
                 onClick={checkDeliveryLocation}
                 disabled={checkingLocation}
-                className="bg-[#7c3aed] text-white px-7 py-3 rounded-full hover:bg-[#6d28d9] transition font-medium disabled:opacity-50"
+                className="bg-[#30362c] text-white px-5 sm:px-7 py-3 hover:bg-[#5e6450] transition font-medium disabled:opacity-50"
               >
                 {checkingLocation ? "Checking..." : "Check"}
               </button>
@@ -839,7 +814,8 @@ const [
                 <button
                   type="button"
                   onClick={() => setEditingLocation(false)}
-                  className="w-11 h-11 flex-shrink-0 rounded-full border border-orange-200 flex items-center justify-center hover:bg-black hover:text-white transition"
+                  aria-label="Close location editor"
+                  className="w-11 h-11 flex-shrink-0 border border-[#d9d5ca] flex items-center justify-center hover:bg-[#30362c] hover:text-white transition"
                 >
                   <FaTimes />
                 </button>
@@ -849,13 +825,14 @@ const [
             <button
               type="button"
               onClick={detectDeliveryLocation}
-              className="self-start text-sm font-bold text-[#7c3aed] hover:underline"
+              className="self-start text-xs font-semibold tracking-wide text-[#5e6450] hover:text-[#a66b4f]"
             >
-              📍 Use my current location
+              <FaMapMarkerAlt className="inline mr-1" />
+              Use my current location
             </button>
 
             {locationError && (
-              <p className="text-sm font-semibold text-red-600">
+              <p className="text-sm font-medium text-red-700">
                 {locationError}
               </p>
             )}
@@ -863,78 +840,111 @@ const [
         )}
       </div>
 
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#1e1b4b] via-[#6d28d9] to-[#c2410c]">
-        <div className="absolute inset-0 bg-black/10" />
-
-        <div className="relative z-10 grid lg:grid-cols-2 gap-6 sm:gap-10 items-center px-4 sm:px-10 lg:px-20 py-8 sm:py-14">
-          <div className="text-white max-w-2xl">
-            <p className="inline-block bg-white/20 backdrop-blur-md px-3 py-1.5 sm:px-6 sm:py-3 rounded-full text-xs sm:text-sm font-bold tracking-widest mb-4 sm:mb-8">
-              WELCOME TO OGY
+      {/* Editorial hero */}
+      <section className="bg-[#f1efe9]">
+        <div className="grid lg:grid-cols-[0.9fr_1.1fr] min-h-[540px] lg:min-h-[650px]">
+          <div className="flex flex-col justify-center px-6 sm:px-12 lg:px-16 xl:px-24 py-12 sm:py-16 lg:py-20 order-2 lg:order-1">
+            <p className="text-[10px] sm:text-xs uppercase tracking-[0.28em] font-semibold text-[#7b7b6e] mb-5">
+              The OGY edit · New season, new perspective
             </p>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-7xl font-black leading-tight">
-              {heroSlides[currentImage].title}
+            <h1 className="font-serif text-5xl sm:text-6xl xl:text-7xl leading-[1.04] tracking-tight text-[#30362c]">
+              {heroSlides[currentImage].title === "OGY"
+                ? "Style, made"
+                : heroSlides[currentImage].title.toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase())}
+              {heroSlides[currentImage].title === "OGY" && (
+                <span className="block italic text-[#5e6450]">personal.</span>
+              )}
             </h1>
 
-            <h2 className="mt-2 sm:mt-5 text-lg sm:text-2xl lg:text-3xl font-bold text-yellow-300">
+            <p className="mt-5 text-sm sm:text-base uppercase tracking-[0.16em] text-[#5e6450] font-medium">
               {heroSlides[currentImage].subtitle}
-            </h2>
+            </p>
 
-            <p className="mt-3 sm:mt-6 text-sm sm:text-lg text-white/90 leading-relaxed sm:leading-8 max-w-xl">
+            <p className="mt-5 sm:mt-6 text-sm sm:text-base text-[#77766f] leading-7 max-w-lg">
               {heroSlides[currentImage].description}
             </p>
 
-            <div className="flex flex-wrap gap-3 sm:gap-5 mt-5 sm:mt-9">
-              <Link to="/men" className="inline-flex items-center justify-center bg-yellow-300 text-black px-5 py-2.5 sm:px-10 sm:py-4 text-sm sm:text-base rounded-full font-bold hover:bg-white transition">
-                Shop Now
+            <div className="flex flex-wrap gap-3 mt-8 sm:mt-10">
+              <Link
+                to="/men"
+                className="inline-flex items-center justify-center bg-[#30362c] text-white px-7 sm:px-9 py-3.5 text-xs sm:text-sm uppercase tracking-[0.14em] font-semibold hover:bg-[#5e6450] transition"
+              >
+                Shop the collection
               </Link>
 
-              <Link to="/cosmetics" className="inline-flex items-center justify-center border border-white text-white px-5 py-2.5 sm:px-10 sm:py-4 text-sm sm:text-base rounded-full font-bold hover:bg-white hover:text-black transition">
-                Explore Store
+              <Link
+                to="/cosmetics"
+                className="inline-flex items-center justify-center border border-[#a9a79c] text-[#30362c] px-7 sm:px-9 py-3.5 text-xs sm:text-sm uppercase tracking-[0.14em] font-semibold hover:bg-[#30362c] hover:text-white hover:border-[#30362c] transition"
+              >
+                Explore beauty
               </Link>
+            </div>
+
+            <div className="flex items-center gap-3 mt-10 sm:mt-14">
+              {heroSlides.map((_, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  aria-label={`Show hero slide ${index + 1}`}
+                  onClick={() => setCurrentImage(index)}
+                  className={`h-[3px] transition-all duration-300 ${
+                    currentImage === index
+                      ? "w-10 bg-[#30362c]"
+                      : "w-5 bg-[#c9c6bb] hover:bg-[#77766f]"
+                  }`}
+                />
+              ))}
+              <span className="ml-2 text-[10px] tracking-[0.2em] text-[#77766f]">
+                0{currentImage + 1} / 0{heroSlides.length}
+              </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-2 sm:gap-4 h-[180px] sm:h-[320px] lg:h-[450px]">
+          <div className="relative min-h-[300px] sm:min-h-[430px] lg:min-h-full order-1 lg:order-2 grid grid-cols-4 grid-rows-2 gap-1.5 sm:gap-2 p-2 sm:p-3">
             {heroSlides[currentImage].images.slice(0, 8).map((img, index) => (
               <div
-                key={index}
-                className="overflow-hidden rounded-lg sm:rounded-[25px] shadow-2xl bg-white/20"
+                key={`${currentImage}-${index}`}
+                className={`overflow-hidden bg-[#e4e1da] ${
+                  index === 0 || index === 5 ? "row-span-2" : ""
+                }`}
               >
                 <img
                   src={img}
                   alt=""
-                  className="w-full h-full object-cover hover:scale-110 transition duration-500"
+                  className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
                 />
               </div>
             ))}
+            <div className="absolute bottom-6 right-6 sm:bottom-10 sm:right-10 bg-[#faf9f6]/90 px-4 py-3 sm:px-6 sm:py-4">
+              <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.22em] text-[#77766f]">
+                Curated for everyday
+              </p>
+              <p className="font-serif italic text-lg sm:text-2xl text-[#30362c]">
+                Your style story
+              </p>
+            </div>
           </div>
-        </div>
-
-        <div className="relative sm:absolute sm:bottom-8 left-1/2 sm:-translate-x-1/2 flex justify-center gap-2 sm:gap-3 z-20 pb-4 sm:pb-0">
-          {heroSlides.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => setCurrentImage(index)}
-              className={`h-2 sm:h-3 rounded-full transition-all ${
-                currentImage === index
-                  ? "w-8 sm:w-12 bg-yellow-300"
-                  : "w-2 sm:w-3 bg-white/60"
-              }`}
-            />
-          ))}
         </div>
       </section>
 
-      <section className="px-4 sm:px-8 py-10 sm:py-20 bg-[#fff7ed]">
-        <div className="mb-6 sm:mb-14">
-          <h2 className="text-2xl sm:text-5xl font-black text-[#1e1b4b]">
-            Featured Categories
-          </h2>
-
-          <p className="text-gray-600 mt-1.5 sm:mt-3 text-sm sm:text-lg">
-            Shop fashion, beauty and lifestyle categories
-          </p>
+      {/* Featured categories */}
+      <section className="px-4 sm:px-8 lg:px-12 py-14 sm:py-20 lg:py-24 bg-[#faf9f6]">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 sm:mb-12">
+          <div>
+            <p className="text-[10px] sm:text-xs uppercase tracking-[0.25em] text-[#a66b4f] font-semibold mb-3">
+              Find your next favourite
+            </p>
+            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#30362c]">
+              Shop by category
+            </h2>
+            <p className="text-[#77766f] mt-3 text-sm sm:text-base">
+              Considered pieces for fashion, beauty and everyday living.
+            </p>
+          </div>
+          <span className="text-xs uppercase tracking-[0.18em] text-[#77766f]">
+            The OGY selection
+          </span>
         </div>
 
         <div className="relative">
@@ -947,7 +957,7 @@ const [
                 behavior: "smooth",
               });
             }}
-            className="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 z-20 bg-white hover:bg-[#7c3aed] hover:text-white transition w-14 h-14 rounded-full shadow-lg text-2xl items-center justify-center"
+            className="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 z-20 bg-[#faf9f6] border border-[#e4e1da] text-[#30362c] hover:bg-[#30362c] hover:text-white transition w-10 h-10 rounded-full shadow-md items-center justify-center"
           >
             ❮
           </button>
@@ -961,14 +971,14 @@ const [
                 behavior: "smooth",
               });
             }}
-            className="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 z-20 bg-white hover:bg-[#7c3aed] hover:text-white transition w-14 h-14 rounded-full shadow-lg text-2xl items-center justify-center"
+            className="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 z-20 bg-[#faf9f6] border border-[#e4e1da] text-[#30362c] hover:bg-[#30362c] hover:text-white transition w-10 h-10 rounded-full shadow-md items-center justify-center"
           >
             ❯
           </button>
 
           <div
             id="categorySlider"
-            className="flex gap-3 sm:gap-6 overflow-x-auto scroll-smooth scrollbar-hide pb-4"
+            className="flex gap-3 sm:gap-5 overflow-x-auto scroll-smooth scrollbar-hide pb-4"
           >
             {featuredCategories.map((item, index) => (
               <div
@@ -976,28 +986,30 @@ const [
                 onClick={() => navigate(getCategoryDestination(item.title))}
                 role="link"
                 tabIndex={0}
-                onKeyDown={(event) => { if (event.key === "Enter") navigate(getCategoryDestination(item.title)); }}
-                className="min-w-[46%] max-w-[46%] sm:min-w-[30%] sm:max-w-[30%] lg:min-w-[22%] lg:max-w-[22%] flex-shrink-0 group cursor-pointer"
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") navigate(getCategoryDestination(item.title));
+                }}
+                className="min-w-[65%] max-w-[65%] sm:min-w-[32%] sm:max-w-[32%] lg:min-w-[23%] lg:max-w-[23%] flex-shrink-0 group cursor-pointer"
               >
-                <div className="relative h-[200px] sm:h-[320px] lg:h-[430px] rounded-2xl sm:rounded-[35px] overflow-hidden bg-white shadow-xl">
+                <div className="relative h-[250px] sm:h-[340px] lg:h-[410px] overflow-hidden bg-[#f1efe9]">
                   <img
                     src={item.image}
-                    alt=""
-                    className="w-full h-full object-cover object-center group-hover:scale-110 duration-500"
+                    alt={item.title}
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                   />
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent" />
 
-                  <div className="absolute bottom-3 left-3 sm:bottom-8 sm:left-8 text-white">
-                    <h3 className="text-base sm:text-3xl font-black">{item.title}</h3>
-
-                    <button
-                      type="button"
-                      onClick={(event) => { event.stopPropagation(); navigate(getCategoryDestination(item.title)); }}
-                      className="mt-2 sm:mt-4 bg-yellow-300 text-black px-3 py-1.5 sm:px-5 sm:py-2 rounded-full text-xs sm:text-base font-bold hover:bg-white transition"
-                    >
-                      Shop Now
-                    </button>
+                  <div className="absolute bottom-5 left-5 sm:bottom-7 sm:left-7 text-white">
+                    <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] mb-2 text-white/80">
+                      Explore
+                    </p>
+                    <h3 className="font-serif text-2xl sm:text-3xl">
+                      {item.title}
+                    </h3>
+                    <span className="inline-block mt-3 text-[10px] uppercase tracking-[0.18em] border-b border-white pb-1">
+                      Shop now
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1005,35 +1017,34 @@ const [
           </div>
         </div>
 
-        <div className="flex justify-center mt-14">
+        <div className="flex justify-center mt-8 sm:mt-10">
           <button
+            type="button"
             onClick={() => setShowMoreProducts(!showMoreProducts)}
-            className="bg-[#7c3aed] text-white px-10 py-4 rounded-full text-lg font-semibold hover:bg-[#6d28d9] transition"
+            className="border border-[#30362c] text-[#30362c] px-7 sm:px-9 py-3 text-xs uppercase tracking-[0.16em] font-semibold hover:bg-[#30362c] hover:text-white transition"
           >
-            {showMoreProducts ? "Show Less Categories" : "View More Categories"}
+            {showMoreProducts ? "Show fewer categories" : "View all categories"}
           </button>
         </div>
 
         {showMoreProducts && (
-          <div className="mt-8 sm:mt-16 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-6">
+          <div className="mt-8 sm:mt-12 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-5">
             {moreCategories.map((item, index) => (
               <button
                 type="button"
                 key={index}
                 onClick={() => navigate(getCategoryDestination(item.title))}
                 aria-label={`Shop ${item.title}`}
-                className="relative h-[140px] sm:h-[280px] rounded-2xl sm:rounded-[30px] overflow-hidden shadow-xl group text-left"
+                className="relative h-[160px] sm:h-[230px] overflow-hidden group text-left bg-[#f1efe9]"
               >
                 <img
                   src={item.image}
                   alt=""
-                  className="w-full h-full object-cover group-hover:scale-110 transition duration-500"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
-
-                <div className="absolute inset-0 bg-black/40" />
-
-                <div className="absolute bottom-3 left-3 sm:bottom-6 sm:left-5 text-white">
-                  <h3 className="text-sm sm:text-2xl font-black">{item.title}</h3>
+                <div className="absolute inset-0 bg-black/35 group-hover:bg-black/45 transition" />
+                <div className="absolute bottom-4 left-4 text-white">
+                  <h3 className="font-serif text-lg sm:text-xl">{item.title}</h3>
                 </div>
               </button>
             ))}
@@ -1041,19 +1052,30 @@ const [
         )}
       </section>
 
-      <section className="px-4 sm:px-8 py-10 sm:py-20 bg-white">
-        <div className="mb-12">
-          <h2 className="text-2xl sm:text-5xl font-black text-[#1e1b4b]">
-            NEWLY DROPPED
-          </h2>
-
-          <p className="text-gray-500 mt-3 text-lg">
-            Fresh arrivals picked just for you — explore the latest styles before they sell out.
-          </p>
+      {/* New arrivals */}
+      <section className="px-4 sm:px-8 lg:px-12 py-14 sm:py-20 bg-[#f1efe9]">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 sm:mb-12">
+          <div>
+            <p className="text-[10px] sm:text-xs uppercase tracking-[0.25em] text-[#a66b4f] font-semibold mb-3">
+              Just landed
+            </p>
+            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#30362c]">
+              New arrivals
+            </h2>
+            <p className="text-[#77766f] mt-3 text-sm sm:text-base max-w-xl">
+              Fresh finds and considered essentials, selected for the season ahead.
+            </p>
+          </div>
+          <Link
+            to="/search"
+            className="text-xs uppercase tracking-[0.16em] font-semibold text-[#5e6450] border-b border-[#5e6450] pb-1 hover:text-[#a66b4f] hover:border-[#a66b4f] transition self-start sm:self-auto"
+          >
+            Discover all
+          </Link>
         </div>
 
         {loadingProducts ? (
-          <p className="text-center text-gray-500 text-lg">
+          <p className="text-center text-[#77766f] text-sm py-12">
             Loading products...
           </p>
         ) : newDrops.length > 0 ? (
@@ -1065,27 +1087,32 @@ const [
             onAddToCart={handleAddToCart}
           />
         ) : (
-          <p className="text-center text-gray-500 text-lg">
+          <p className="text-center text-[#77766f] text-sm py-12">
             No newly added products found
           </p>
         )}
       </section>
 
-      <section className="px-4 sm:px-8 py-10 sm:py-20 bg-[#fff7ed]">
-        <h2 className="text-2xl sm:text-5xl font-black text-[#1e1b4b] mb-4">
-          MOST SOLD PRODUCTS
-        </h2>
-
-        <p className="text-gray-500 text-sm sm:text-lg mb-6 sm:mb-14">
-          Customer favorites loved by thousands — our best-selling products in one place.
-        </p>
+      {/* Best sellers */}
+      <section className="px-4 sm:px-8 lg:px-12 py-14 sm:py-20 bg-[#faf9f6]">
+        <div className="mb-8 sm:mb-12">
+          <p className="text-[10px] sm:text-xs uppercase tracking-[0.25em] text-[#a66b4f] font-semibold mb-3">
+            Most loved
+          </p>
+          <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#30362c]">
+            Best sellers
+          </h2>
+          <p className="text-[#77766f] text-sm sm:text-base mt-3 max-w-xl">
+            Customer favourites worth coming back for — the pieces everyone is talking about.
+          </p>
+        </div>
 
         {loadingProducts ? (
-          <p className="text-center text-gray-500 text-lg">
+          <p className="text-center text-[#77766f] text-sm py-12">
             Loading products...
           </p>
         ) : (
-          <div className="space-y-16">
+          <div className="space-y-10 sm:space-y-14">
             {mostSoldRow1.length > 0 && (
               <ProductSlider
                 id="mostSoldSlider1"
@@ -1119,132 +1146,160 @@ const [
         )}
       </section>
 
-      <section className="px-4 sm:px-8 py-10 sm:py-20 bg-gradient-to-b from-white to-[#fff7ed]">
-  <div className="max-w-[1500px] mx-auto">
-    <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-12">
-      <div>
-        <p className="text-sm uppercase tracking-[5px] font-black text-[#7c3aed]">
-          Picked specially for you
-        </p>
+      {/* Recommendations */}
+      <section className="px-4 sm:px-8 lg:px-12 py-14 sm:py-20 bg-[#f1efe9]">
+        <div className="max-w-[1500px] mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8 sm:mb-12">
+            <div>
+              <p className="text-[10px] sm:text-xs uppercase tracking-[0.25em] text-[#a66b4f] font-semibold">
+                Picked specially for you
+              </p>
 
-        <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-[#1e1b4b] mt-2 sm:mt-3">
-          Recommended For You
-        </h2>
+              <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#30362c] mt-3">
+                Recommended for you
+              </h2>
 
-        <p className="text-gray-500 mt-3 text-lg">
-          {recommendationMessage}
-        </p>
-      </div>
+              <p className="text-[#77766f] mt-3 text-sm sm:text-base">
+                {recommendationMessage}
+              </p>
+            </div>
 
-      {recommendedProducts.length >
-        0 && (
-        <Link
-          to="/search"
-          className="inline-flex items-center justify-center border-2 border-[#7c3aed] text-[#7c3aed] px-7 py-3 rounded-full font-bold hover:bg-[#7c3aed] hover:text-white transition"
-        >
-          Explore More
-        </Link>
-      )}
-    </div>
+            {recommendedProducts.length > 0 && (
+              <Link
+                to="/search"
+                className="inline-flex items-center justify-center border border-[#30362c] text-[#30362c] px-7 py-3 text-xs uppercase tracking-[0.15em] font-semibold hover:bg-[#30362c] hover:text-white transition self-start"
+              >
+                Explore more
+              </Link>
+            )}
+          </div>
 
-    {recommendationsLoading ? (
-      <div className="py-16 text-center">
-        <div className="w-14 h-14 border-4 border-gray-200 border-t-[#7c3aed] rounded-full animate-spin mx-auto" />
+          {recommendationsLoading ? (
+            <div className="py-16 text-center">
+              <div className="w-10 h-10 border-2 border-[#d9d5ca] border-t-[#30362c] rounded-full animate-spin mx-auto" />
+              <p className="mt-5 text-[#77766f] text-sm">
+                Preparing recommendations...
+              </p>
+            </div>
+          ) : recommendedProducts.length === 0 ? (
+            <div className="bg-[#faf9f6] border border-[#e4e1da] p-8 sm:p-14 text-center">
+              <h3 className="font-serif text-2xl sm:text-3xl text-[#30362c]">
+                No recommendations yet
+              </h3>
+              <p className="text-[#77766f] mt-3 text-sm sm:text-base max-w-lg mx-auto leading-7">
+                Browse a few products and we will start suggesting products based on your interests.
+              </p>
+              <Link
+                to="/search"
+                className="inline-block mt-6 bg-[#30362c] text-white px-8 py-3 text-xs uppercase tracking-[0.15em] font-semibold hover:bg-[#5e6450] transition"
+              >
+                Browse products
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-10 sm:space-y-14">
+              {recommendedRow1.length > 0 && (
+                <ProductSlider
+                  id="recommendedSlider1"
+                  products={recommendedRow1}
+                  wishlistItems={wishlistItems}
+                  onToggleWishlist={toggleWishlist}
+                  onAddToCart={handleAddToCart}
+                />
+              )}
 
-        <p className="mt-5 text-gray-500 font-semibold">
-          Preparing recommendations...
-        </p>
-      </div>
-    ) : recommendedProducts.length ===
-      0 ? (
-      <div className="bg-white rounded-[30px] border p-14 text-center shadow-sm">
-        <h3 className="text-2xl font-black">
-          No Recommendations Yet
-        </h3>
+              {recommendedRow2.length > 0 && (
+                <ProductSlider
+                  id="recommendedSlider2"
+                  products={recommendedRow2}
+                  wishlistItems={wishlistItems}
+                  onToggleWishlist={toggleWishlist}
+                  onAddToCart={handleAddToCart}
+                />
+              )}
 
-        <p className="text-gray-500 mt-3">
-          Browse a few products and we will
-          start suggesting products based on
-          your interests.
-        </p>
+              {recommendedRow3.length > 0 && (
+                <ProductSlider
+                  id="recommendedSlider3"
+                  products={recommendedRow3}
+                  wishlistItems={wishlistItems}
+                  onToggleWishlist={toggleWishlist}
+                  onAddToCart={handleAddToCart}
+                />
+              )}
+            </div>
+          )}
+        </div>
+      </section>
 
-        <Link
-          to="/search"
-          className="inline-block mt-6 bg-[#7c3aed] text-white px-8 py-3 rounded-full font-bold"
-        >
-          Browse Products
-        </Link>
-      </div>
-    ) : (
-      <div className="space-y-16">
-        {recommendedRow1.length > 0 && (
-          <ProductSlider
-            id="recommendedSlider1"
-            products={recommendedRow1}
-            wishlistItems={wishlistItems}
-            onToggleWishlist={toggleWishlist}
-            onAddToCart={handleAddToCart}
-          />
-        )}
+      {/* Brand feature strip */}
+      <section className="px-4 sm:px-8 lg:px-12 py-12 sm:py-16 bg-[#faf9f6]">
+        <div className="max-w-[1500px] mx-auto grid sm:grid-cols-3 gap-8 sm:gap-5 border-y border-[#e4e1da] py-8 sm:py-10">
+          <div className="text-center px-3">
+            <p className="font-serif text-xl sm:text-2xl text-[#30362c]">Curated collections</p>
+            <p className="text-xs text-[#77766f] mt-2 tracking-wide">A considered edit across every category</p>
+          </div>
+          <div className="text-center px-3 sm:border-x sm:border-[#e4e1da]">
+            <p className="font-serif text-xl sm:text-2xl text-[#30362c]">Everyday expression</p>
+            <p className="text-xs text-[#77766f] mt-2 tracking-wide">Style and essentials for your own story</p>
+          </div>
+          <div className="text-center px-3">
+            <p className="font-serif text-xl sm:text-2xl text-[#30362c]">One destination</p>
+            <p className="text-xs text-[#77766f] mt-2 tracking-wide">Fashion, beauty, jewellery and more</p>
+          </div>
+        </div>
+      </section>
 
-        {recommendedRow2.length > 0 && (
-          <ProductSlider
-            id="recommendedSlider2"
-            products={recommendedRow2}
-            wishlistItems={wishlistItems}
-            onToggleWishlist={toggleWishlist}
-            onAddToCart={handleAddToCart}
-          />
-        )}
-
-        {recommendedRow3.length > 0 && (
-          <ProductSlider
-            id="recommendedSlider3"
-            products={recommendedRow3}
-            wishlistItems={wishlistItems}
-            onToggleWishlist={toggleWishlist}
-            onAddToCart={handleAddToCart}
-          />
-        )}
-      </div>
-    )}
-  </div>
-</section>
-
-      <footer className="bg-gradient-to-br from-[#1e1b4b] via-[#312e81] to-[#7c2d12] text-white px-4 sm:px-8 py-10 sm:py-16">
-        <div className="grid md:grid-cols-4 gap-10">
+      {/* Footer */}
+      <footer className="bg-[#30362c] text-[#faf9f6] px-4 sm:px-8 lg:px-12 pt-14 sm:pt-20 pb-8">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-12 max-w-[1600px] mx-auto">
           <div>
-            <h2 className="text-3xl font-black tracking-[5px]">OGY</h2>
-
-            <p className="mt-5 text-gray-300 leading-8 text-sm">
-              OGY brings fashion, cosmetics, jewellery and daily
-              lifestyle products together in one modern shopping experience.
+            <h2 className="font-serif text-4xl tracking-[0.16em]">OGY</h2>
+            <p className="mt-5 text-[#d0d0c7] leading-7 text-sm max-w-xs">
+              OGY brings fashion, cosmetics, jewellery and daily lifestyle products together in one thoughtful shopping experience.
             </p>
           </div>
 
           <div>
-            <h3 className="font-bold mb-5">Shop</h3>
-
-            <div className="space-y-4 text-gray-300 text-sm flex flex-col items-start">
-              {[["Men", "/men"], ["Women", "/women"], ["Kids", "/kids"], ["Cosmetics", "/cosmetics"], ["Jewellery", "/jewellery"], ["New Born", "/newborn"], ["Brands", "/brands"]].map(([label, to]) => (
-                <Link key={to} to={to} className="hover:text-yellow-300 transition">{label}</Link>
+            <h3 className="text-xs uppercase tracking-[0.2em] font-semibold mb-6">
+              Shop
+            </h3>
+            <div className="space-y-3.5 text-[#d0d0c7] text-sm flex flex-col items-start">
+              {[
+                ["Men", "/men"],
+                ["Women", "/women"],
+                ["Kids", "/kids"],
+                ["Cosmetics", "/cosmetics"],
+                ["Jewellery", "/jewellery"],
+                ["New Born", "/newborn"],
+                ["Brands", "/brands"],
+              ].map(([label, to]) => (
+                <Link key={to} to={to} className="hover:text-white hover:translate-x-1 transition">
+                  {label}
+                </Link>
               ))}
             </div>
           </div>
 
           <div>
-            <h3 className="font-bold mb-5">Support</h3>
-
-            <div className="space-y-4 text-gray-300 text-sm flex flex-col items-start">
-              <Link to="/help" className="hover:text-yellow-300 transition">FAQs & Help</Link>
-              <Link to="/help" className="hover:text-yellow-300 transition">Shipping & Returns</Link>
-              <Link to="/help" className="hover:text-yellow-300 transition">Contact Us</Link>
-              <Link to="/my-orders" className="hover:text-yellow-300 transition">Track My Order</Link>
+            <h3 className="text-xs uppercase tracking-[0.2em] font-semibold mb-6">
+              Customer care
+            </h3>
+            <div className="space-y-3.5 text-[#d0d0c7] text-sm flex flex-col items-start">
+              <Link to="/help" className="hover:text-white hover:translate-x-1 transition">FAQs & Help</Link>
+              <Link to="/help" className="hover:text-white hover:translate-x-1 transition">Shipping & Returns</Link>
+              <Link to="/help" className="hover:text-white hover:translate-x-1 transition">Contact Us</Link>
+              <Link to="/my-orders" className="hover:text-white hover:translate-x-1 transition">Track My Order</Link>
             </div>
           </div>
 
           <div>
-            <h3 className="font-bold mb-5">Newsletter</h3>
+            <h3 className="text-xs uppercase tracking-[0.2em] font-semibold mb-6">
+              The OGY newsletter
+            </h3>
+            <p className="text-[#d0d0c7] text-sm leading-6 mb-4">
+              Sign up for new arrivals, thoughtful edits and updates.
+            </p>
 
             <form
               onSubmit={(event) => {
@@ -1272,24 +1327,31 @@ const [
                 required
                 value={newsletterEmail}
                 onChange={(event) => setNewsletterEmail(event.target.value)}
-                placeholder="Enter your email"
+                placeholder="Your email address"
                 aria-label="Email address for newsletter"
-                className="w-full px-5 py-4 rounded-2xl text-black outline-none"
+                className="w-full px-4 py-3 bg-transparent border border-[#777b6e] text-white placeholder:text-[#c1c2b9] outline-none focus:border-white text-sm"
               />
 
-              <button type="submit" className="mt-5 w-full bg-yellow-300 text-black py-4 rounded-2xl font-semibold hover:bg-white transition">
+              <button
+                type="submit"
+                className="mt-3 w-full bg-[#f1efe9] text-[#30362c] py-3 text-xs uppercase tracking-[0.16em] font-semibold hover:bg-white transition"
+              >
                 Subscribe
               </button>
-              {newsletterMessage && <p role="status" className="mt-3 text-sm text-yellow-200">{newsletterMessage}</p>}
+              {newsletterMessage && (
+                <p role="status" className="mt-3 text-sm text-[#e7d5c9]">
+                  {newsletterMessage}
+                </p>
+              )}
             </form>
           </div>
         </div>
 
-        <div className="border-t border-white/20 mt-14 pt-8 text-center text-gray-300 text-sm">
-          © 2026 OGY. All Rights Reserved.
+        <div className="max-w-[1600px] mx-auto border-t border-white/20 mt-14 sm:mt-20 pt-7 flex flex-col sm:flex-row justify-between gap-3 text-[#c1c2b9] text-[10px] uppercase tracking-[0.15em]">
+          <p>© 2026 OGY. All rights reserved.</p>
+          <p>Made for your everyday style.</p>
         </div>
       </footer>
-
     </div>
   );
 }

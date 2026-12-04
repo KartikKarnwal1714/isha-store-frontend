@@ -1,3 +1,4 @@
+
 import {
   FaLock,
   FaShieldAlt,
@@ -10,127 +11,126 @@ import {
 export default function SecurityInfo() {
   const features = [
     {
-      icon: <FaLock className="text-green-600 text-3xl" />,
+      icon: <FaLock />,
       title: "256-bit SSL Encryption",
       description:
         "Your payment information is encrypted using industry-standard SSL technology.",
     },
     {
-      icon: <FaShieldAlt className="text-blue-600 text-3xl" />,
+      icon: <FaShieldAlt />,
       title: "PCI DSS Compliant",
       description:
-        "All card transactions are processed securely through certified payment gateways.",
+        "Card transactions are processed securely through certified payment gateways.",
     },
     {
-      icon: <FaUndo className="text-orange-500 text-3xl" />,
+      icon: <FaUndo />,
       title: "Easy Refund Policy",
       description:
-        "Eligible refunds are processed quickly to your original payment method.",
+        "Eligible refunds are processed to your original payment method.",
     },
     {
-      icon: <FaTruck className="text-purple-600 text-3xl" />,
+      icon: <FaTruck />,
       title: "Safe Delivery",
       description:
         "Orders are securely packed and delivered through trusted courier partners.",
     },
     {
-      icon: <FaHeadset className="text-pink-600 text-3xl" />,
-      title: "24×7 Customer Support",
+      icon: <FaHeadset />,
+      title: "Customer Support",
       description:
-        "Our support team is available anytime to help with your order or payment.",
+        "Our support team is available to help with your order or payment queries.",
     },
     {
-      icon: <FaCheckCircle className="text-emerald-600 text-3xl" />,
+      icon: <FaCheckCircle />,
       title: "Trusted Checkout",
       description:
-        "Thousands of customers shop safely with our secure payment infrastructure.",
+        "Enjoy a smooth shopping experience with our secure checkout process.",
     },
   ];
 
   return (
-    <div className="bg-white rounded-3xl shadow-lg border border-gray-200 p-8">
+    <section className="rounded-3xl border border-[#e4e1da] bg-white p-5 shadow-sm sm:p-8">
 
       {/* Header */}
-
-      <div className="text-center mb-10">
-
-        <div className="w-20 h-20 mx-auto rounded-full bg-indigo-100 flex items-center justify-center">
-
-          <FaShieldAlt className="text-indigo-600 text-4xl" />
-
+      <div className="mb-10 text-center">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#f1f2eb]">
+          <FaShieldAlt className="text-4xl text-[#5e6450]" />
         </div>
 
-        <h2 className="text-3xl font-bold mt-5">
-
-          Shop With Confidence
-
-        </h2>
-
-        <p className="text-gray-500 mt-3 max-w-2xl mx-auto">
-
-          Every payment is protected using advanced encryption and trusted payment infrastructure.
-
+        <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-[#a66b4f]">
+          Your safety matters
         </p>
 
+        <h2 className="mt-3 font-serif text-3xl text-[#30362c] sm:text-4xl">
+          Shop With Confidence
+        </h2>
+
+        <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#77766f]">
+          We take your privacy and security seriously. Enjoy a comfortable
+          shopping experience with secure payment technology and reliable
+          delivery support.
+        </p>
       </div>
 
-      {/* Cards */}
-
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-
+      {/* Security Features */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {features.map((feature, index) => (
-
           <div
             key={index}
-            className="border rounded-2xl p-6 hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
+            className="group rounded-2xl border border-[#e4e1da] bg-[#faf9f6] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#c9cbbd] hover:shadow-md"
           >
-
-            <div className="mb-5">
-
+            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#f1f2eb] text-2xl text-[#5e6450] transition-colors duration-300 group-hover:bg-[#30362c] group-hover:text-white">
               {feature.icon}
-
             </div>
 
-            <h3 className="font-bold text-lg">
-
+            <h3 className="font-serif text-lg text-[#30362c]">
               {feature.title}
-
             </h3>
 
-            <p className="text-gray-500 text-sm mt-3 leading-7">
-
+            <p className="mt-3 text-sm leading-7 text-[#77766f]">
               {feature.description}
-
             </p>
-
           </div>
-
         ))}
-
       </div>
 
       {/* Bottom Banner */}
+      <div className="mt-10 overflow-hidden rounded-3xl bg-[#30362c] px-6 py-9 text-center text-white sm:px-10">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-white/20 bg-white/10">
+          <FaLock className="text-3xl text-[#d2b49f]" />
+        </div>
 
-      <div className="mt-10 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-3xl text-white p-8 text-center">
-
-        <FaLock className="text-5xl mx-auto mb-5" />
-
-        <h3 className="text-2xl font-bold">
-
-          Secure Checkout Guaranteed
-
-        </h3>
-
-        <p className="mt-3 text-indigo-100 max-w-3xl mx-auto leading-7">
-
-          Your personal information is never shared with third parties.
-          All payments are securely processed through encrypted gateways,
-          ensuring complete protection of your financial data.
-
+        <p className="mt-5 text-xs font-semibold uppercase tracking-[0.2em] text-[#d2b49f]">
+          Protected shopping experience
         </p>
 
-      </div>
+        <h3 className="mt-3 font-serif text-2xl sm:text-3xl">
+          Your Security Comes First
+        </h3>
 
-    </div>
+        <p className="mx-auto mt-4 max-w-3xl text-sm leading-7 text-white/65">
+          Your personal information is handled with care. We use secure
+          payment infrastructure to help protect your information throughout
+          the checkout experience.
+        </p>
+
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-5 text-xs font-medium text-white/75">
+          <span className="flex items-center gap-2">
+            <FaCheckCircle className="text-[#b9c0a6]" />
+            Secure Checkout
+          </span>
+
+          <span className="flex items-center gap-2">
+            <FaCheckCircle className="text-[#b9c0a6]" />
+            Safe Delivery
+          </span>
+
+          <span className="flex items-center gap-2">
+            <FaCheckCircle className="text-[#b9c0a6]" />
+            Customer Support
+          </span>
+        </div>
+      </div>
+    </section>
   );
 }

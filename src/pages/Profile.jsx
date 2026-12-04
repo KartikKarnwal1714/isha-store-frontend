@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
   FaUser,
@@ -7,6 +8,7 @@ import {
   FaEdit,
   FaSave,
   FaTimes,
+  FaShieldAlt,
 } from "react-icons/fa";
 
 export default function Profile() {
@@ -24,8 +26,10 @@ export default function Profile() {
   });
 
   useEffect(() => {
-    const savedCustomer = JSON.parse(localStorage.getItem("customer")) || {};
-    const savedProfile = JSON.parse(localStorage.getItem("customerProfile")) || {};
+    const savedCustomer =
+      JSON.parse(localStorage.getItem("customer")) || {};
+    const savedProfile =
+      JSON.parse(localStorage.getItem("customerProfile")) || {};
 
     setProfile({
       name: savedProfile.name || savedCustomer.name || "",
@@ -70,182 +74,281 @@ export default function Profile() {
   };
 
   const handleCancel = () => {
-    const savedProfile = JSON.parse(localStorage.getItem("customerProfile")) || profile;
+    const savedProfile =
+      JSON.parse(localStorage.getItem("customerProfile")) || profile;
+
     setProfile(savedProfile);
     setIsEditing(false);
   };
 
   return (
-    <div className="min-h-screen bg-[#fff7ed] px-6 py-10">
-      <div className="max-w-6xl mx-auto bg-white rounded-[35px] border border-orange-100 shadow-xl overflow-hidden">
+    <div className="min-h-screen bg-[#faf9f6] px-4 py-8 sm:px-6 lg:py-12">
+      <div className="max-w-6xl mx-auto">
 
-        <div className="bg-[#7c3aed] text-white px-10 py-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div>
-            <h1 className="text-4xl font-black">My Profile</h1>
-            <p className="text-gray-300 mt-2">
-              Manage your personal details and saved delivery address
-            </p>
-          </div>
+        {/* Page Heading */}
+        <div className="mb-8">
+          <p className="text-xs uppercase tracking-[0.25em] text-[#8a897f] mb-3">
+            Your Account
+          </p>
 
-          {!isEditing ? (
-            <button
-              onClick={() => setIsEditing(true)}
-              className="flex items-center justify-center gap-3 bg-white text-[#1f2937] px-7 py-3 rounded-full font-bold hover:bg-[#ffedd5] transition"
-            >
-              <FaEdit />
-              Edit Profile
-            </button>
-          ) : (
-            <div className="flex gap-3">
-              <button
-                onClick={handleSave}
-                className="flex items-center gap-2 bg-green-600 text-white px-6 py-3 rounded-full font-bold hover:bg-green-700 transition"
-              >
-                <FaSave />
-                Save
-              </button>
+          <h1 className="text-4xl sm:text-5xl font-normal text-[#30362c] font-serif">
+            My Profile
+          </h1>
 
-              <button
-                onClick={handleCancel}
-                className="flex items-center gap-2 bg-red-600 text-white px-6 py-3 rounded-full font-bold hover:bg-red-700 transition"
-              >
-                <FaTimes />
-                Cancel
-              </button>
-            </div>
-          )}
+          <p className="text-sm text-[#77766f] mt-3">
+            Manage your personal information and delivery details.
+          </p>
         </div>
 
-        <div className="p-10 grid lg:grid-cols-3 gap-8">
+        {/* Main Profile Card */}
+        <div className="bg-white border border-[#e4e1da] rounded-2xl overflow-hidden shadow-sm">
 
-          <div className="lg:col-span-1 bg-[#fff7ed] rounded-[30px] p-8 flex flex-col items-center text-center">
-            <div className="w-32 h-32 rounded-full bg-[#7c3aed] text-white flex items-center justify-center text-6xl shadow-lg">
-              <FaUser />
-            </div>
+          {/* Header */}
+          <div className="bg-[#30362c] text-white px-6 sm:px-9 py-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div>
+              <p className="text-xs uppercase tracking-[0.22em] text-[#c4c8b8] mb-3">
+                Account Details
+              </p>
 
-            <h2 className="text-2xl font-black mt-6">
-              {profile.name || "Customer"}
-            </h2>
+              <h2 className="text-3xl sm:text-4xl font-serif">
+                Welcome Back
+              </h2>
 
-            <p className="text-gray-500 mt-1">
-              ISHA STORE Member
-            </p>
-
-            <div className="w-full mt-8 bg-white rounded-2xl border border-orange-100 p-5 border">
-              <p className="text-sm text-gray-500">Saved Phone</p>
-              <p className="font-bold mt-1">
-                {profile.phone || "Not Added"}
+              <p className="text-sm text-[#d0d1c8] mt-2">
+                Keep your information up to date for a smoother shopping experience.
               </p>
             </div>
+
+            {!isEditing ? (
+              <button
+                onClick={() => setIsEditing(true)}
+                className="flex items-center justify-center gap-2 bg-[#f1efe9] text-[#30362c] px-6 py-3 rounded-full text-sm font-semibold hover:bg-white transition"
+              >
+                <FaEdit />
+                Edit Profile
+              </button>
+            ) : (
+              <div className="flex flex-wrap gap-3">
+                <button
+                  onClick={handleSave}
+                  className="flex items-center gap-2 bg-[#5e6450] text-white px-6 py-3 rounded-full text-sm font-semibold hover:bg-[#737a62] transition"
+                >
+                  <FaSave />
+                  Save Changes
+                </button>
+
+                <button
+                  onClick={handleCancel}
+                  className="flex items-center gap-2 border border-[#8b8c80] text-white px-6 py-3 rounded-full text-sm font-semibold hover:bg-white/10 transition"
+                >
+                  <FaTimes />
+                  Cancel
+                </button>
+              </div>
+            )}
           </div>
 
-          <div className="lg:col-span-2 space-y-8">
+          {/* Content */}
+          <div className="p-5 sm:p-8 lg:p-10 grid lg:grid-cols-3 gap-8">
 
-            <div className="border rounded-[30px] p-7">
-              <h3 className="text-2xl font-black mb-6">
-                Personal Information
-              </h3>
+            {/* Profile Sidebar */}
+            <div className="lg:col-span-1">
+              <div className="bg-[#f1efe9] rounded-2xl p-7 text-center border border-[#e4e1da]">
 
-              <div className="grid md:grid-cols-2 gap-5">
-                <InputBox
-                  icon={<FaUser />}
-                  label="Full Name"
-                  name="name"
-                  value={profile.name}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                />
+                <div className="w-28 h-28 mx-auto rounded-full bg-[#30362c] text-white flex items-center justify-center text-5xl shadow-sm">
+                  <FaUser />
+                </div>
 
-                <InputBox
-                  icon={<FaPhone />}
-                  label="Phone Number"
-                  name="phone"
-                  value={profile.phone}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                />
+                <h3 className="text-2xl font-serif text-[#30362c] mt-6 break-words">
+                  {profile.name || "Customer"}
+                </h3>
 
-                <InputBox
-                  icon={<FaEnvelope />}
-                  label="Email Address"
-                  name="email"
-                  value={profile.email}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                />
+                <p className="text-xs uppercase tracking-[0.16em] text-[#77766f] mt-2">
+                  OGY Store Member
+                </p>
+
+                <div className="mt-7 bg-white border border-[#e4e1da] rounded-xl p-5 text-left">
+                  <div className="flex items-center gap-3 text-[#5e6450] mb-2">
+                    <FaPhone />
+                    <span className="text-xs uppercase tracking-wider text-[#77766f]">
+                      Saved Phone
+                    </span>
+                  </div>
+
+                  <p className="font-semibold text-[#30362c]">
+                    {profile.phone || "Not Added"}
+                  </p>
+                </div>
+
+                <div className="mt-4 bg-white border border-[#e4e1da] rounded-xl p-5 text-left">
+                  <div className="flex items-center gap-3 text-[#5e6450] mb-2">
+                    <FaEnvelope />
+                    <span className="text-xs uppercase tracking-wider text-[#77766f]">
+                      Email Address
+                    </span>
+                  </div>
+
+                  <p className="font-semibold text-[#30362c] break-all">
+                    {profile.email || "Not Added"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 flex items-start gap-3 bg-[#e9ece4] border border-[#dce1d4] rounded-xl p-5">
+                <FaShieldAlt className="text-[#5e6450] mt-1 shrink-0" />
+
+                <div>
+                  <p className="text-sm font-semibold text-[#30362c]">
+                    Your Account
+                  </p>
+                  <p className="text-xs text-[#77766f] mt-1 leading-5">
+                    Keep your contact and delivery information accurate.
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div className="border rounded-[30px] p-7">
-              <h3 className="text-2xl font-black mb-2">
-                Saved Delivery Address
-              </h3>
+            {/* Profile Forms */}
+            <div className="lg:col-span-2 space-y-7">
 
-              <p className="text-gray-500 mb-6">
-                This address can be used later during checkout and order delivery.
-              </p>
-
-              <div className="grid md:grid-cols-2 gap-5">
-                <InputBox
-                  icon={<FaMapMarkerAlt />}
-                  label="House / Street / Area"
-                  name="address"
-                  value={profile.address}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                />
-
-                <InputBox
-                  label="Landmark"
-                  name="landmark"
-                  value={profile.landmark}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                />
-
-                <InputBox
-                  label="City"
-                  name="city"
-                  value={profile.city}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                />
-
-                <InputBox
-                  label="State"
-                  name="state"
-                  value={profile.state}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                />
-
-                <InputBox
-                  label="Pincode"
-                  name="pincode"
-                  value={profile.pincode}
-                  onChange={handleChange}
-                  disabled={!isEditing}
-                />
-              </div>
-
-              {!isEditing && (
-                <div className="mt-8 bg-[#fff7ed] border rounded-2xl p-5">
-                  <p className="text-sm text-gray-500 mb-2">
-                    Complete Address Preview
+              {/* Personal Information */}
+              <section className="border border-[#e4e1da] rounded-2xl p-5 sm:p-7">
+                <div className="mb-6">
+                  <p className="text-xs uppercase tracking-[0.2em] text-[#8a897f] mb-2">
+                    Account Information
                   </p>
 
-                  <p className="font-semibold leading-7">
-                    {profile.address || "No address saved"}
-                    {profile.landmark && `, ${profile.landmark}`}
-                    {profile.city && `, ${profile.city}`}
-                    {profile.state && `, ${profile.state}`}
-                    {profile.pincode && ` - ${profile.pincode}`}
+                  <h3 className="text-2xl font-serif text-[#30362c]">
+                    Personal Information
+                  </h3>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-5">
+                  <InputBox
+                    icon={<FaUser />}
+                    label="Full Name"
+                    name="name"
+                    value={profile.name}
+                    onChange={handleChange}
+                    disabled={!isEditing}
+                  />
+
+                  <InputBox
+                    icon={<FaPhone />}
+                    label="Phone Number"
+                    name="phone"
+                    value={profile.phone}
+                    onChange={handleChange}
+                    disabled={!isEditing}
+                  />
+
+                  <InputBox
+                    icon={<FaEnvelope />}
+                    label="Email Address"
+                    name="email"
+                    value={profile.email}
+                    onChange={handleChange}
+                    disabled={!isEditing}
+                  />
+                </div>
+              </section>
+
+              {/* Delivery Address */}
+              <section className="border border-[#e4e1da] rounded-2xl p-5 sm:p-7">
+                <div className="mb-6">
+                  <p className="text-xs uppercase tracking-[0.2em] text-[#8a897f] mb-2">
+                    Shipping Details
                   </p>
+
+                  <h3 className="text-2xl font-serif text-[#30362c]">
+                    Saved Delivery Address
+                  </h3>
+
+                  <p className="text-sm text-[#77766f] mt-2 leading-6">
+                    Your saved address can be used during checkout and order delivery.
+                  </p>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-5">
+                  <InputBox
+                    icon={<FaMapMarkerAlt />}
+                    label="House / Street / Area"
+                    name="address"
+                    value={profile.address}
+                    onChange={handleChange}
+                    disabled={!isEditing}
+                  />
+
+                  <InputBox
+                    label="Landmark"
+                    name="landmark"
+                    value={profile.landmark}
+                    onChange={handleChange}
+                    disabled={!isEditing}
+                  />
+
+                  <InputBox
+                    label="City"
+                    name="city"
+                    value={profile.city}
+                    onChange={handleChange}
+                    disabled={!isEditing}
+                  />
+
+                  <InputBox
+                    label="State"
+                    name="state"
+                    value={profile.state}
+                    onChange={handleChange}
+                    disabled={!isEditing}
+                  />
+
+                  <InputBox
+                    label="Pincode"
+                    name="pincode"
+                    value={profile.pincode}
+                    onChange={handleChange}
+                    disabled={!isEditing}
+                  />
+                </div>
+
+                {!isEditing && (
+                  <div className="mt-7 bg-[#f1efe9] border border-[#e4e1da] rounded-xl p-5">
+                    <p className="text-xs uppercase tracking-[0.15em] text-[#77766f] mb-3">
+                      Complete Address Preview
+                    </p>
+
+                    <p className="text-sm font-medium text-[#30362c] leading-7">
+                      {profile.address || "No address saved"}
+                      {profile.landmark && `, ${profile.landmark}`}
+                      {profile.city && `, ${profile.city}`}
+                      {profile.state && `, ${profile.state}`}
+                      {profile.pincode && ` - ${profile.pincode}`}
+                    </p>
+                  </div>
+                )}
+              </section>
+
+              {isEditing && (
+                <div className="flex flex-col sm:flex-row justify-end gap-3">
+                  <button
+                    onClick={handleCancel}
+                    className="px-6 py-3 rounded-full border border-[#d8d5cc] text-[#5e6450] text-sm font-semibold hover:bg-[#f1efe9] transition"
+                  >
+                    Discard Changes
+                  </button>
+
+                  <button
+                    onClick={handleSave}
+                    className="flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#30362c] text-white text-sm font-semibold hover:bg-[#5e6450] transition"
+                  >
+                    <FaSave />
+                    Save Profile
+                  </button>
                 </div>
               )}
 
             </div>
-
           </div>
         </div>
       </div>
@@ -256,16 +359,22 @@ export default function Profile() {
 function InputBox({ icon, label, name, value, onChange, disabled }) {
   return (
     <div>
-      <label className="text-sm text-gray-500 font-medium">
+      <label className="block text-xs uppercase tracking-wider text-[#77766f] font-semibold mb-2">
         {label}
       </label>
 
       <div
-        className={`mt-2 flex items-center gap-3 border rounded-2xl px-4 py-3 ${
-          disabled ? "bg-[#fff7ed]" : "bg-white"
+        className={`flex items-center gap-3 border rounded-xl px-4 py-3 transition ${
+          disabled
+            ? "bg-[#f1efe9] border-[#e4e1da]"
+            : "bg-white border-[#b9bdad] focus-within:border-[#5e6450] focus-within:ring-2 focus-within:ring-[#5e6450]/10"
         }`}
       >
-        {icon && <span className="text-gray-500">{icon}</span>}
+        {icon && (
+          <span className="text-[#777d68] shrink-0">
+            {icon}
+          </span>
+        )}
 
         <input
           type="text"
@@ -273,7 +382,7 @@ function InputBox({ icon, label, name, value, onChange, disabled }) {
           value={value}
           onChange={onChange}
           disabled={disabled}
-          className="w-full outline-none bg-transparent font-semibold"
+          className="w-full min-w-0 outline-none bg-transparent text-sm font-medium text-[#30362c] placeholder:text-[#aaa99f] disabled:cursor-not-allowed"
           placeholder={`Enter ${label}`}
         />
       </div>

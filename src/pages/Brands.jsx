@@ -203,7 +203,7 @@ export default function Brands() {
         <div className="grid md:grid-cols-4 gap-10">
           <div>
             <h2 className="text-3xl font-black tracking-[6px]">
-              ISHA STORE
+              OGY
             </h2>
 
             <p className="text-gray-400 mt-5 leading-8">
@@ -256,7 +256,7 @@ export default function Brands() {
         </div>
 
         <div className="border-t border-orange-200 mt-10 pt-5 text-center text-gray-400">
-          © 2026 ISHA STORE. All Rights Reserved.
+          © 2026 OGY. All Rights Reserved.
         </div>
       </footer>
     </div>

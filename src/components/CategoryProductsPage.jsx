@@ -1,8 +1,6 @@
+
 import { useEffect, useState } from "react";
-import {
-  Link,
-  useParams,
-} from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 import {
   FaSearch,
@@ -15,77 +13,42 @@ import {
 import { getProducts } from "../api/productAPI";
 import Navbar from "./Navbar";
 
-export default function CategoryProductsPage({
-  category,
-  heading,
-}) {
+export default function CategoryProductsPage({ category, heading }) {
   const { subCategory } = useParams();
 
-  const decodedSubCategory = decodeURIComponent(
-    subCategory || ""
-  );
+  const decodedSubCategory = decodeURIComponent(subCategory || "");
 
-  // =========================================
   // PRODUCT STATES
-  // =========================================
-
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // =========================================
   // FILTER STATES
-  // =========================================
-
   const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] =
-    useState("");
-
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sort, setSort] = useState("newest");
   const [inStock, setInStock] = useState(false);
-
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
 
-  const [showFilters, setShowFilters] =
-    useState(false);
-
-  // =========================================
   // MEN'S INNERWEAR FILTER
-  // =========================================
-
-  const [innerwearFilter, setInnerwearFilter] =
-    useState("ALL");
+  const [innerwearFilter, setInnerwearFilter] = useState("ALL");
 
   const isMensInnerwear =
     category.toLowerCase() === "men" &&
-    decodedSubCategory.toLowerCase() ===
-      "ugs (innerwear)";
+    decodedSubCategory.toLowerCase() === "ugs (innerwear)";
 
-  const innerwearTypes = [
-    "ALL",
-    "TRUNK",
-    "V-SHAPE",
-    "BRIEF",
-  ];
+  const innerwearTypes = ["ALL", "TRUNK", "V-SHAPE", "BRIEF"];
 
-  // =========================================
   // PAGINATION STATES
-  // =========================================
-
   const [currentPage, setCurrentPage] = useState(1);
-
   const [totalPages, setTotalPages] = useState(0);
-
-  const [totalProducts, setTotalProducts] =
-    useState(0);
+  const [totalProducts, setTotalProducts] = useState(0);
 
   const productsPerPage = 8;
 
-  // =========================================
   // SEARCH DEBOUNCE
-  // =========================================
-
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search.trim());
@@ -95,10 +58,7 @@ export default function CategoryProductsPage({
     return () => clearTimeout(timer);
   }, [search]);
 
-  // =========================================
   // FETCH PRODUCTS
-  // =========================================
-
   const fetchCategoryProducts = async () => {
     try {
       setLoading(true);
@@ -129,9 +89,7 @@ export default function CategoryProductsPage({
 
       setProducts(response.data.products || []);
 
-      setTotalPages(
-        response.data.pagination?.totalPages || 0
-      );
+      setTotalPages(response.data.pagination?.totalPages || 0);
 
       setTotalProducts(
         response.data.pagination?.totalProducts || 0
@@ -139,8 +97,7 @@ export default function CategoryProductsPage({
     } catch (requestError) {
       console.error(
         "Men category products error:",
-        requestError.response?.data ||
-          requestError.message
+        requestError.response?.data || requestError.message
       );
 
       setProducts([]);
@@ -167,10 +124,7 @@ export default function CategoryProductsPage({
     currentPage,
   ]);
 
-  // =========================================
   // PRODUCT HELPERS
-  // =========================================
-
   const getProductImage = (product) => {
     return (
       product.colors?.[0]?.images?.[0] ||
@@ -203,10 +157,7 @@ export default function CategoryProductsPage({
     return Number(product.totalStock || 0);
   };
 
-  // =========================================
   // MEN'S INNERWEAR BUTTON FILTER
-  // =========================================
-
   const handleInnerwearFilter = (type) => {
     setInnerwearFilter(type);
 
@@ -219,10 +170,7 @@ export default function CategoryProductsPage({
     setCurrentPage(1);
   };
 
-  // =========================================
   // RESET FILTERS
-  // =========================================
-
   const resetFilters = () => {
     setSearch("");
     setDebouncedSearch("");
@@ -241,15 +189,10 @@ export default function CategoryProductsPage({
     minPrice !== "" ||
     maxPrice !== "";
 
-  // =========================================
   // PAGINATION
-  // =========================================
-
   const goToPreviousPage = () => {
     if (currentPage > 1) {
-      setCurrentPage(
-        (previous) => previous - 1
-      );
+      setCurrentPage((previous) => previous - 1);
 
       window.scrollTo({
         top: 650,
@@ -260,9 +203,7 @@ export default function CategoryProductsPage({
 
   const goToNextPage = () => {
     if (currentPage < totalPages) {
-      setCurrentPage(
-        (previous) => previous + 1
-      );
+      setCurrentPage((previous) => previous + 1);
 
       window.scrollTo({
         top: 650,
@@ -271,51 +212,56 @@ export default function CategoryProductsPage({
     }
   };
 
-  // =========================================
-  // PAGE
-  // =========================================
-
   return (
-    <div className="bg-[#f8f5ef] min-h-screen">
-
-      {/* =====================================
-          NAVBAR
-      ====================================== */}
-
+    <div className="min-h-screen bg-[#faf9f6] text-[#30362c]">
       <Navbar variant="page" />
 
-      {/* =====================================
-          HERO SECTION
-      ====================================== */}
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 sm:pt-10">
-        <div className="relative rounded-2xl sm:rounded-[40px] overflow-hidden h-[160px] sm:h-[420px] shadow-xl">
-
+      {/* HERO SECTION */}
+      <section className="mx-auto max-w-[1440px] px-4 pt-5 sm:px-8 sm:pt-8">
+        <div className="group relative h-[190px] overflow-hidden rounded-sm sm:h-[340px] lg:h-[440px]">
           <img
-            src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1400&auto=format&fit=crop"
+            src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1800&auto=format&fit=crop"
             alt={decodedSubCategory}
-            className="w-full h-full object-cover"
+            className="h-full w-full object-cover object-center transition-transform duration-1000 group-hover:scale-[1.03]"
           />
 
-          <div className="absolute inset-0 bg-black/45 flex items-center justify-center">
-            <h1 className="text-white text-lg sm:text-4xl md:text-7xl font-black tracking-[1px] sm:tracking-[5px] md:tracking-[8px] text-center px-4">
-              {heading.toUpperCase()}{" "}
-              {decodedSubCategory.toUpperCase()}
-            </h1>
-          </div>
+          <div className="absolute inset-0 bg-[#20251d]/45" />
 
+          <div className="absolute inset-0 flex flex-col items-center justify-center px-5 text-center text-white">
+            <p className="mb-3 text-[9px] font-medium uppercase tracking-[4px] sm:text-xs sm:tracking-[6px]">
+              OGY STORE — THE COLLECTION
+            </p>
+
+            <h1 className="font-serif text-3xl font-normal tracking-wide sm:text-5xl lg:text-7xl">
+              {heading} {decodedSubCategory}
+            </h1>
+
+            <div className="mt-5 h-px w-12 bg-white/80" />
+
+            <p className="mt-4 text-[9px] uppercase tracking-[3px] sm:text-[11px]">
+              Discover your style
+            </p>
+          </div>
         </div>
+      </section>
+
+      {/* BREADCRUMB */}
+      <div className="mx-auto max-w-[1440px] px-4 pt-6 sm:px-8 sm:pt-9">
+        <p className="text-[10px] uppercase tracking-[2px] text-[#88877f]">
+          <Link to="/" className="transition hover:text-[#a66b4f]">
+            Home
+          </Link>
+          <span className="mx-2">/</span>
+          <span>{heading}</span>
+          <span className="mx-2">/</span>
+          <span className="text-[#30362c]">{decodedSubCategory}</span>
+        </p>
       </div>
 
-      {/* =====================================
-          SEARCH BAR
-      ====================================== */}
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-4 sm:mt-10">
-
-        <div className="bg-white rounded-2xl md:rounded-full flex items-center px-4 sm:px-6 py-2.5 sm:py-4 shadow border">
-
-          <FaSearch className="text-gray-500" />
+      {/* SEARCH BAR */}
+      <section className="mx-auto max-w-[1440px] px-4 pt-6 sm:px-8 sm:pt-8">
+        <div className="flex items-center border-b border-[#dcd9d0] py-3 transition-colors focus-within:border-[#5e6450]">
+          <FaSearch className="shrink-0 text-sm text-[#77766f]" />
 
           <input
             id="searchInput"
@@ -325,14 +271,11 @@ export default function CategoryProductsPage({
             onChange={(event) => {
               setSearch(event.target.value);
 
-              if (
-                event.target.value.trim() !==
-                innerwearFilter
-              ) {
+              if (event.target.value.trim() !== innerwearFilter) {
                 setInnerwearFilter("ALL");
               }
             }}
-            className="w-full bg-transparent px-4 outline-none"
+            className="w-full bg-transparent px-4 text-sm text-[#30362c] outline-none placeholder:text-[#99978e]"
           />
 
           {search && (
@@ -342,160 +285,104 @@ export default function CategoryProductsPage({
                 setSearch("");
                 setInnerwearFilter("ALL");
               }}
-              className="text-gray-400 hover:text-red-500"
+              className="p-2 text-[#77766f] transition hover:text-[#a66b4f]"
+              aria-label="Clear search"
             >
               <FaTimes />
             </button>
           )}
-
         </div>
-      </div>
+      </section>
 
-      {/* =====================================
-          MEN'S INNERWEAR FILTER
-          ONLY ON UGs (INNERWEAR)
-      ====================================== */}
-
+      {/* MEN'S INNERWEAR FILTER */}
       {isMensInnerwear && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-4 sm:mt-6">
+        <section className="mx-auto max-w-[1440px] px-4 pt-6 sm:px-8">
+          <div className="flex flex-wrap items-center gap-2 border-b border-[#e4e1da] pb-5">
+            <span className="mr-2 text-[10px] font-semibold uppercase tracking-[2px] text-[#77766f]">
+              Shop by type
+            </span>
 
-          <div className="bg-white rounded-2xl sm:rounded-[28px] border shadow-sm p-3 sm:p-5">
-
-            <div className="flex flex-wrap items-center gap-3">
-
-              {innerwearTypes.map((type) => (
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() =>
-                    handleInnerwearFilter(type)
-                  }
-                  className={`px-5 py-2.5 sm:px-7 sm:py-3 rounded-full font-bold border transition ${
-                    innerwearFilter === type
-                      ? "bg-black text-white border-black"
-                      : "bg-white text-black border-gray-300 hover:bg-black hover:text-white hover:border-black"
-                  }`}
-                >
-                  {type}
-                </button>
-              ))}
-
-            </div>
-
+            {innerwearTypes.map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => handleInnerwearFilter(type)}
+                className={`border px-4 py-2 text-[10px] font-medium tracking-[1.5px] transition sm:px-5 ${
+                  innerwearFilter === type
+                    ? "border-[#30362c] bg-[#30362c] text-white"
+                    : "border-[#dcd9d0] bg-transparent text-[#55564c] hover:border-[#30362c]"
+                }`}
+              >
+                {type}
+              </button>
+            ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* =====================================
-          FILTER AND SORT SECTION
-      ====================================== */}
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-3 sm:mt-6">
-
-        <div className="bg-white rounded-2xl sm:rounded-[28px] border shadow-sm p-3 sm:p-5">
-
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-
+      {/* FILTER AND SORT SECTION */}
+      <section className="mx-auto max-w-[1440px] px-4 pt-6 sm:px-8 sm:pt-8">
+        <div className="border-y border-[#e4e1da] py-4">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
-
-              <h2 className="text-lg font-bold">
+              <p className="text-sm font-medium text-[#30362c]">
                 {totalProducts}{" "}
-                {totalProducts === 1
-                  ? "Product"
-                  : "Products"}{" "}
-                Found
-              </h2>
-
-              <p className="text-sm text-gray-500">
-                {heading} / {decodedSubCategory}
+                {totalProducts === 1 ? "Product" : "Products"}
               </p>
 
+              <p className="mt-1 text-[10px] uppercase tracking-[1.5px] text-[#88877f]">
+                {heading} / {decodedSubCategory}
+              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-
-              {/* SORT */}
-
               <select
                 value={sort}
                 onChange={(event) => {
                   setSort(event.target.value);
                   setCurrentPage(1);
                 }}
-                className="border rounded-xl px-4 py-3 outline-none bg-white"
+                className="min-w-0 border border-[#dcd9d0] bg-transparent px-3 py-2.5 text-[11px] text-[#30362c] outline-none transition focus:border-[#5e6450] sm:px-4"
+                aria-label="Sort products"
               >
-
-                <option value="newest">
-                  Newest First
-                </option>
-
-                <option value="oldest">
-                  Oldest First
-                </option>
-
-                <option value="nameAsc">
-                  Name: A to Z
-                </option>
-
-                <option value="nameDesc">
-                  Name: Z to A
-                </option>
-
-                <option value="priceLowToHigh">
-                  Price: Low to High
-                </option>
-
-                <option value="priceHighToLow">
-                  Price: High to Low
-                </option>
-
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="nameAsc">Name: A to Z</option>
+                <option value="nameDesc">Name: Z to A</option>
+                <option value="priceLowToHigh">Price: Low to High</option>
+                <option value="priceHighToLow">Price: High to Low</option>
               </select>
-
-              {/* FILTER BUTTON */}
 
               <button
                 type="button"
-                onClick={() =>
-                  setShowFilters(
-                    (previous) => !previous
-                  )
-                }
-                className="flex items-center gap-2 border px-5 py-3 rounded-xl hover:bg-black hover:text-white transition"
+                onClick={() => setShowFilters((previous) => !previous)}
+                className={`flex items-center gap-2 border px-4 py-2.5 text-[10px] font-medium uppercase tracking-[1.5px] transition ${
+                  showFilters
+                    ? "border-[#30362c] bg-[#30362c] text-white"
+                    : "border-[#dcd9d0] text-[#30362c] hover:border-[#30362c]"
+                }`}
               >
                 <FaFilter />
-
-                {showFilters
-                  ? "Hide Filters"
-                  : "Show Filters"}
+                {showFilters ? "Hide Filters" : "Filters"}
               </button>
-
-              {/* RESET */}
 
               {hasActiveFilters && (
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="px-5 py-3 rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition"
+                  className="px-2 py-2.5 text-[10px] font-medium uppercase tracking-[1.5px] text-[#a66b4f] transition hover:text-[#30362c]"
                 >
                   Reset
                 </button>
               )}
-
             </div>
           </div>
 
-          {/* =====================================
-              EXPANDED FILTERS
-          ====================================== */}
-
+          {/* EXPANDED FILTERS */}
           {showFilters && (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-6 pt-6 border-t">
-
-              {/* MINIMUM PRICE */}
-
+            <div className="mt-6 grid gap-5 border-t border-[#e4e1da] pt-6 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-
-                <label className="block font-semibold mb-2">
+                <label className="mb-2 block text-[10px] font-semibold uppercase tracking-[1.5px] text-[#77766f]">
                   Minimum Price
                 </label>
 
@@ -505,21 +392,15 @@ export default function CategoryProductsPage({
                   placeholder="₹0"
                   value={minPrice}
                   onChange={(event) => {
-                    setMinPrice(
-                      event.target.value
-                    );
+                    setMinPrice(event.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full border px-4 py-3 rounded-xl outline-none focus:border-black"
+                  className="w-full border border-[#dcd9d0] bg-transparent px-4 py-3 text-sm outline-none transition focus:border-[#5e6450]"
                 />
-
               </div>
 
-              {/* MAXIMUM PRICE */}
-
               <div>
-
-                <label className="block font-semibold mb-2">
+                <label className="mb-2 block text-[10px] font-semibold uppercase tracking-[1.5px] text-[#77766f]">
                   Maximum Price
                 </label>
 
@@ -529,123 +410,94 @@ export default function CategoryProductsPage({
                   placeholder="₹5000"
                   value={maxPrice}
                   onChange={(event) => {
-                    setMaxPrice(
-                      event.target.value
-                    );
+                    setMaxPrice(event.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full border px-4 py-3 rounded-xl outline-none focus:border-black"
+                  className="w-full border border-[#dcd9d0] bg-transparent px-4 py-3 text-sm outline-none transition focus:border-[#5e6450]"
                 />
-
               </div>
 
-              {/* STOCK */}
-
               <div>
-
-                <label className="block font-semibold mb-2">
+                <label className="mb-2 block text-[10px] font-semibold uppercase tracking-[1.5px] text-[#77766f]">
                   Availability
                 </label>
 
-                <label className="border rounded-xl px-4 py-3 flex items-center gap-3 cursor-pointer">
-
+                <label className="flex cursor-pointer items-center gap-3 border border-[#dcd9d0] px-4 py-3 text-sm">
                   <input
                     type="checkbox"
                     checked={inStock}
                     onChange={(event) => {
-                      setInStock(
-                        event.target.checked
-                      );
+                      setInStock(event.target.checked);
                       setCurrentPage(1);
                     }}
-                    className="w-5 h-5"
+                    className="h-4 w-4 accent-[#5e6450]"
                   />
-
-                  <span>
-                    In-stock products only
-                  </span>
-
+                  <span>In-stock products only</span>
                 </label>
-
               </div>
 
-              {/* ACTIVE CATEGORY */}
-
               <div>
-
-                <label className="block font-semibold mb-2">
+                <label className="mb-2 block text-[10px] font-semibold uppercase tracking-[1.5px] text-[#77766f]">
                   Category
                 </label>
 
-                <div className="border rounded-xl px-4 py-3 bg-gray-50">
+                <div className="border border-[#dcd9d0] bg-[#f1efe9] px-4 py-3 text-sm">
                   {heading} / {decodedSubCategory}
                 </div>
-
               </div>
-
             </div>
           )}
-
         </div>
-      </div>
+      </section>
 
-      {/* =====================================
-          PRODUCT SECTION
-      ====================================== */}
+      {/* PRODUCT SECTION */}
+      <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8 sm:py-14">
+        <div className="mb-8 flex flex-col items-center text-center sm:mb-10">
+          <p className="mb-3 text-[9px] font-medium uppercase tracking-[3px] text-[#a66b4f]">
+            THE OGY EDIT
+          </p>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-14">
+          <h2 className="font-serif text-3xl font-normal text-[#30362c] sm:text-4xl lg:text-5xl">
+            {heading} {decodedSubCategory}
+          </h2>
 
-        <h2 className="text-4xl font-black text-center mb-10">
-          {heading} {decodedSubCategory}
-        </h2>
+          <div className="mt-5 h-px w-12 bg-[#a66b4f]" />
+        </div>
 
         {/* ERROR */}
-
         {error && (
-          <div className="max-w-xl mx-auto bg-red-50 border border-red-200 text-red-700 p-5 rounded-2xl text-center mb-8">
-
-            <p className="font-bold">
-              {error}
-            </p>
+          <div className="mx-auto mb-8 max-w-xl border border-red-200 bg-red-50 p-5 text-center text-red-700">
+            <p className="text-sm font-medium">{error}</p>
 
             <button
               type="button"
               onClick={fetchCategoryProducts}
-              className="mt-4 bg-red-600 text-white px-5 py-2 rounded-xl"
+              className="mt-4 bg-[#30362c] px-6 py-3 text-[10px] font-medium uppercase tracking-[1.5px] text-white transition hover:bg-[#5e6450]"
             >
               Try Again
             </button>
-
           </div>
         )}
 
         {/* LOADING */}
-
         {loading ? (
+          <div className="py-20 text-center">
+            <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-[#e4e1da] border-t-[#5e6450]" />
 
-          <div className="text-center py-16">
-
-            <div className="w-12 h-12 mx-auto border-4 border-gray-200 border-t-black rounded-full animate-spin" />
-
-            <p className="text-xl font-bold mt-5">
-              Loading products...
+            <p className="mt-5 text-xs uppercase tracking-[2px] text-[#77766f]">
+              Loading collection...
             </p>
-
           </div>
-
         ) : products.length === 0 ? (
-
           /* NO PRODUCTS */
+          <div className="py-20 text-center">
+            <FaSearch className="mx-auto text-3xl text-[#c5c1b7]" />
 
-          <div className="text-center py-16">
-
-            <FaSearch className="mx-auto text-5xl text-gray-300" />
-
-            <h1 className="text-center text-3xl font-bold mt-5">
+            <h2 className="mt-5 font-serif text-3xl text-[#30362c]">
               No Products Found
-            </h1>
+            </h2>
 
-            <p className="text-gray-500 mt-3">
+            <p className="mt-3 text-sm text-[#77766f]">
               Change your search or filter settings.
             </p>
 
@@ -653,194 +505,147 @@ export default function CategoryProductsPage({
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-6 bg-black text-white px-7 py-3 rounded-xl"
+                className="mt-7 bg-[#30362c] px-7 py-3 text-[10px] font-medium uppercase tracking-[1.5px] text-white transition hover:bg-[#5e6450]"
               >
                 Reset Filters
               </button>
             )}
-
           </div>
-
         ) : (
-
           <>
-
             {/* PRODUCT GRID */}
-
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-8">
-
+            <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4 lg:gap-x-7">
               {products.map((product) => {
-
-                const price =
-                  getProductPrice(product);
-
-                const originalPrice =
-                  getProductOriginalPrice(product);
-
-                const stock =
-                  getProductStock(product);
+                const price = getProductPrice(product);
+                const originalPrice = getProductOriginalPrice(product);
+                const stock = getProductStock(product);
 
                 const discount =
-                  originalPrice > price &&
-                  originalPrice > 0
+                  originalPrice > price && originalPrice > 0
                     ? Math.round(
-                        ((originalPrice - price) /
-                          originalPrice) *
-                          100
+                        ((originalPrice - price) / originalPrice) * 100
                       )
                     : 0;
 
                 return (
-
-                  <div
+                  <article
                     key={product._id}
-                    className="bg-white rounded-2xl sm:rounded-[28px] overflow-hidden shadow-sm hover:shadow-xl transition group"
+                    className="group min-w-0"
                   >
-
                     {/* PRODUCT IMAGE */}
-
-                    <div className="relative overflow-hidden">
-
-                      <Link
-                        to={`/product/${product._id}`}
-                      >
-
+                    <div className="relative overflow-hidden bg-[#f1efe9]">
+                      <Link to={`/product/${product._id}`}>
                         <img
                           src={getProductImage(product)}
-                          alt={
-                            product.name || "Product"
-                          }
-                          className="h-[140px] sm:h-[280px] w-full object-cover group-hover:scale-105 transition duration-500"
+                          alt={product.name || "Product"}
+                          className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                           onError={(event) => {
                             event.currentTarget.src =
                               "https://via.placeholder.com/500x500?text=No+Image";
                           }}
                         />
-
                       </Link>
 
                       {discount > 0 && (
-                        <span className="absolute top-2 left-2 sm:top-4 sm:left-4 bg-green-600 text-white text-[10px] sm:text-sm font-bold px-2 py-0.5 sm:px-3 sm:py-1 rounded-full">
+                        <span className="absolute left-2 top-2 bg-[#a66b4f] px-2 py-1 text-[9px] font-medium uppercase tracking-wide text-white sm:left-3 sm:top-3 sm:px-3">
                           {discount}% OFF
                         </span>
                       )}
 
                       {stock <= 0 && (
-                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-
-                          <span className="bg-white text-red-600 font-bold text-xs sm:text-base px-3 py-1.5 sm:px-5 sm:py-2 rounded-full">
+                        <div className="absolute inset-0 flex items-center justify-center bg-[#30362c]/45">
+                          <span className="bg-[#faf9f6] px-4 py-2 text-[10px] font-semibold uppercase tracking-[1.5px] text-[#a66b4f]">
                             Out of Stock
                           </span>
-
                         </div>
                       )}
-
                     </div>
 
                     {/* PRODUCT INFORMATION */}
-
-                    <div className="p-2.5 sm:p-5 text-left">
-
-                      <Link
-                        to={`/product/${product._id}`}
-                      >
-
-                        <h3 className="text-xs sm:text-lg font-semibold text-black leading-snug line-clamp-2">
+                    <div className="pt-3 text-left sm:pt-4">
+                      <Link to={`/product/${product._id}`}>
+                        <h3 className="line-clamp-2 text-xs font-medium leading-relaxed text-[#30362c] transition-colors hover:text-[#a66b4f] sm:text-sm">
                           {product.name}
                         </h3>
-
                       </Link>
 
-                      <p className="text-[11px] sm:text-sm text-gray-600 mt-1">
+                      <p className="mt-1 text-[10px] uppercase tracking-[1px] text-[#88877f]">
                         {product.brand}
                       </p>
 
-                      <div className="flex items-end gap-2 mt-1.5 sm:mt-3">
-
-                        <span className="text-sm sm:text-2xl font-black text-black">
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-[#30362c] sm:text-base">
                           ₹{price}
                         </span>
 
                         {originalPrice > price && (
-                          <span className="text-[11px] sm:text-sm text-gray-500 line-through mb-0.5 sm:mb-1">
+                          <span className="text-[10px] text-[#99978e] line-through sm:text-xs">
                             ₹{originalPrice}
                           </span>
                         )}
-
                       </div>
 
                       {stock > 2 && (
-                        <p className="text-green-600 font-semibold text-[11px] sm:text-base mt-1 sm:mt-2">
+                        <p className="mt-2 text-[9px] uppercase tracking-[1px] text-[#5e6450]">
                           In Stock
                         </p>
                       )}
 
                       {stock > 0 && stock <= 2 && (
-                        <p className="text-orange-600 font-bold text-[11px] sm:text-base mt-1 sm:mt-2">
+                        <p className="mt-2 text-[9px] font-medium uppercase tracking-[1px] text-[#a66b4f]">
                           Only {stock} left
                         </p>
                       )}
 
                       {stock <= 0 && (
-                        <p className="text-red-600 font-bold text-[11px] sm:text-base mt-1 sm:mt-2">
+                        <p className="mt-2 text-[9px] font-medium uppercase tracking-[1px] text-red-600">
                           Out of Stock
                         </p>
                       )}
 
                       <Link
                         to={`/product/${product._id}`}
-                        className="block mt-2.5 sm:mt-5 w-full bg-black text-white text-center text-xs sm:text-base py-2 sm:py-3 rounded-xl sm:rounded-2xl hover:bg-gray-800 transition"
+                        className="mt-3 block w-full border border-[#30362c] py-2.5 text-center text-[9px] font-medium uppercase tracking-[1.5px] text-[#30362c] transition duration-300 hover:bg-[#30362c] hover:text-white sm:mt-4 sm:py-3"
                       >
                         View Product
                       </Link>
-
                     </div>
-
-                  </div>
+                  </article>
                 );
               })}
-
             </div>
 
             {/* PAGINATION */}
-
             {totalPages > 1 && (
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-5 mt-14">
-
+              <div className="mt-14 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
                 <button
                   type="button"
                   onClick={goToPreviousPage}
                   disabled={currentPage === 1}
-                  className="flex items-center gap-2 border px-6 py-3 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed hover:bg-black hover:text-white transition"
+                  className="flex items-center gap-2 border border-[#dcd9d0] px-5 py-3 text-[10px] font-medium uppercase tracking-[1.5px] transition hover:border-[#30362c] hover:bg-[#30362c] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <FaArrowLeft />
                   Previous
                 </button>
 
-                <div className="bg-white border rounded-xl px-6 py-3 font-bold">
+                <div className="px-4 py-3 text-[10px] font-medium uppercase tracking-[1.5px] text-[#77766f]">
                   Page {currentPage} of {totalPages}
                 </div>
 
                 <button
                   type="button"
                   onClick={goToNextPage}
-                  disabled={
-                    currentPage === totalPages
-                  }
-                  className="flex items-center gap-2 border px-6 py-3 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed hover:bg-black hover:text-white transition"
+                  disabled={currentPage === totalPages}
+                  className="flex items-center gap-2 border border-[#dcd9d0] px-5 py-3 text-[10px] font-medium uppercase tracking-[1.5px] transition hover:border-[#30362c] hover:bg-[#30362c] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next
                   <FaArrowRight />
                 </button>
-
               </div>
             )}
-
           </>
         )}
-
-      </div>
-
+      </section>
     </div>
   );
 }

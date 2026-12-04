@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -42,10 +41,7 @@ export default function Navbar({ variant = "page" }) {
     if (!showOthers) return undefined;
 
     const handleOutsideClick = (event) => {
-      if (
-        othersRef.current &&
-        !othersRef.current.contains(event.target)
-      ) {
+      if (othersRef.current && !othersRef.current.contains(event.target)) {
         setShowOthers(false);
       }
     };
@@ -91,18 +87,24 @@ export default function Navbar({ variant = "page" }) {
   };
 
   const iconButtonClasses =
-    "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-orange-200 transition hover:bg-[#7c3aed] hover:text-white sm:h-11 sm:w-11";
+    "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e4e1da] bg-white/60 text-[#30362c] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#5e6450] hover:bg-[#5e6450] hover:text-white sm:h-11 sm:w-11";
 
   const badgeClasses =
-    "absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] text-white sm:h-5 sm:w-5 sm:text-[10px]";
+    "absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[#faf9f6] bg-[#a66b4f] text-[9px] font-semibold text-white sm:h-5 sm:w-5 sm:text-[10px]";
+
+  const secondaryIconClasses =
+    "flex h-10 w-10 items-center justify-center rounded-full border border-[#e4e1da] bg-white/60 text-[#30362c] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#5e6450] hover:bg-[#5e6450] hover:text-white";
+
+  const mobileAccountLinkClasses =
+    "flex items-center gap-3 border-b border-[#e4e1da] py-3.5 text-left text-sm font-medium text-[#30362c] transition hover:text-[#5e6450]";
 
   return (
     <>
       <nav
         className={
           variant === "home"
-            ? "fixed left-0 top-0 z-[1000] w-full border-b border-orange-200 bg-[#fff7ed]/95 px-3 py-3 shadow-md backdrop-blur-xl sm:px-6 sm:py-5 lg:px-8"
-            : "sticky top-0 z-50 border-b border-orange-200 bg-[#fff7ed]/95 shadow-sm backdrop-blur-xl"
+            ? "fixed left-0 top-0 z-[1000] w-full border-b border-[#e4e1da]/90 bg-[#faf9f6]/95 px-3 py-3 shadow-[0_4px_24px_rgba(48,54,44,0.04)] backdrop-blur-xl sm:px-6 sm:py-4 lg:px-8"
+            : "sticky top-0 z-50 border-b border-[#e4e1da]/90 bg-[#faf9f6]/95 shadow-[0_4px_24px_rgba(48,54,44,0.04)] backdrop-blur-xl"
         }
       >
         <div
@@ -117,18 +119,18 @@ export default function Navbar({ variant = "page" }) {
               type="button"
               onClick={() => setShowMobileMenu(true)}
               aria-label="Open menu"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-orange-200 transition hover:bg-[#7c3aed] hover:text-white sm:h-11 sm:w-11 lg:hidden"
+              className={`${secondaryIconClasses} h-9 w-9 shrink-0 lg:hidden`}
             >
               <FaBars size={15} />
             </button>
 
             {variant !== "home" && (
-              <div className="hidden items-center gap-3 lg:flex">
+              <div className="hidden items-center gap-2 lg:flex">
                 <button
                   type="button"
                   onClick={() => navigate(-1)}
                   aria-label="Go back"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-orange-200 transition hover:bg-[#7c3aed] hover:text-white"
+                  className={secondaryIconClasses}
                 >
                   <FaArrowLeft size={14} />
                 </button>
@@ -136,7 +138,7 @@ export default function Navbar({ variant = "page" }) {
                 <Link
                   to="/"
                   aria-label="Home"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-orange-200 transition hover:bg-[#7c3aed] hover:text-white"
+                  className={secondaryIconClasses}
                 >
                   <FaHome size={15} />
                 </Link>
@@ -145,7 +147,7 @@ export default function Navbar({ variant = "page" }) {
                   type="button"
                   onClick={() => navigate(1)}
                   aria-label="Go forward"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-orange-200 transition hover:bg-[#7c3aed] hover:text-white"
+                  className={secondaryIconClasses}
                 >
                   <FaArrowRight size={14} />
                 </button>
@@ -166,12 +168,12 @@ export default function Navbar({ variant = "page" }) {
           </Link>
 
           {variant === "home" && (
-            <div className="hidden items-center gap-3 text-sm font-bold lg:flex xl:gap-5 xl:text-base">
+            <div className="hidden items-center gap-1.5 lg:flex xl:gap-3">
               {NAV_CATEGORIES.map((item) => (
                 <Link
                   key={item}
                   to={`/${item}`}
-                  className="rounded-full px-3 py-2 uppercase transition-all duration-300 hover:bg-[#7c3aed] hover:text-white xl:px-4"
+                  className="rounded-full px-3 py-2 text-[11px] font-semibold tracking-[0.16em] text-[#30362c] uppercase transition-all duration-300 hover:bg-[#f1efe9] hover:text-[#5e6450] xl:px-3.5 xl:text-xs"
                 >
                   {item}
                 </Link>
@@ -183,15 +185,13 @@ export default function Navbar({ variant = "page" }) {
                   onClick={() => setShowOthers((open) => !open)}
                   aria-haspopup="true"
                   aria-expanded={showOthers}
-                  className={`flex items-center gap-2 rounded-full px-3 py-2 uppercase transition-all duration-300 xl:px-4 ${
-                    showOthers
-                      ? "bg-[#7c3aed] text-white"
-                      : "hover:bg-[#7c3aed] hover:text-white"
+                  className={`flex items-center gap-2 rounded-full px-3 py-2 text-[11px] font-semibold tracking-[0.16em] text-[#30362c] uppercase transition-all duration-300 hover:bg-[#f1efe9] hover:text-[#5e6450] xl:px-3.5 xl:text-xs ${
+                    showOthers ? "bg-[#f1efe9] text-[#5e6450]" : ""
                   }`}
                 >
                   Others
                   <FaChevronDown
-                    size={11}
+                    size={10}
                     className={`transition-transform duration-300 ${
                       showOthers ? "rotate-180" : ""
                     }`}
@@ -199,13 +199,13 @@ export default function Navbar({ variant = "page" }) {
                 </button>
 
                 {showOthers && (
-                  <div className="absolute left-1/2 top-full z-[1100] mt-3 w-52 -translate-x-1/2 overflow-hidden rounded-xl border border-orange-100 bg-white py-2 shadow-xl">
+                  <div className="absolute left-1/2 top-full z-[1100] mt-3 w-52 -translate-x-1/2 overflow-hidden rounded-2xl border border-[#e4e1da] bg-[#faf9f6] py-2 shadow-[0_16px_40px_rgba(36,37,33,0.12)]">
                     {OTHER_CATEGORIES.map((item) => (
                       <Link
                         key={item.to}
                         to={item.to}
                         onClick={() => setShowOthers(false)}
-                        className="block border-b border-orange-100 px-5 py-3 text-sm font-bold uppercase last:border-b-0 hover:bg-[#7c3aed] hover:text-white"
+                        className="block border-b border-[#e4e1da]/80 px-5 py-3 text-xs font-semibold tracking-[0.1em] text-[#30362c] uppercase last:border-b-0 hover:bg-[#f1efe9] hover:text-[#5e6450]"
                       >
                         {item.label}
                       </Link>
@@ -216,7 +216,7 @@ export default function Navbar({ variant = "page" }) {
             </div>
           )}
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3 lg:gap-4">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3 lg:gap-3.5">
             <button
               type="button"
               onClick={() => navigate("/search")}
@@ -233,9 +233,7 @@ export default function Navbar({ variant = "page" }) {
             >
               <FaHeart size={14} />
               {wishlistItems.length > 0 && (
-                <span className={badgeClasses}>
-                  {wishlistItems.length}
-                </span>
+                <span className={badgeClasses}>{wishlistItems.length}</span>
               )}
             </Link>
 
@@ -255,9 +253,7 @@ export default function Navbar({ variant = "page" }) {
             >
               <FaShoppingCart size={14} />
               {cartItems.length > 0 && (
-                <span className={badgeClasses}>
-                  {cartItems.length}
-                </span>
+                <span className={badgeClasses}>{cartItems.length}</span>
               )}
             </Link>
           </div>
@@ -269,12 +265,12 @@ export default function Navbar({ variant = "page" }) {
           <button
             type="button"
             aria-label="Close menu overlay"
-            className="fixed inset-0 z-[2500] bg-black/50 lg:hidden"
+            className="fixed inset-0 z-[2500] bg-[#242521]/45 backdrop-blur-[2px] lg:hidden"
             onClick={closeMobileMenu}
           />
 
-          <aside className="fixed left-0 top-0 z-[3000] h-full w-[80%] max-w-[320px] overflow-y-auto bg-white p-6 shadow-2xl lg:hidden">
-            <div className="mb-6 flex items-center justify-between">
+          <aside className="fixed left-0 top-0 z-[3000] h-full w-[84%] max-w-[340px] overflow-y-auto border-r border-[#e4e1da] bg-[#faf9f6] p-6 shadow-[12px_0_40px_rgba(36,37,33,0.14)] lg:hidden">
+            <div className="mb-8 flex items-center justify-between">
               <Link
                 to="/"
                 onClick={closeMobileMenu}
@@ -291,41 +287,39 @@ export default function Navbar({ variant = "page" }) {
                 type="button"
                 onClick={closeMobileMenu}
                 aria-label="Close menu"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-orange-200"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e4e1da] bg-white/70 text-[#30362c] transition hover:bg-[#f1efe9] hover:text-[#5e6450]"
               >
                 <FaTimes size={14} />
               </button>
             </div>
 
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-400">
+            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a66b4f]">
               Shop by category
             </p>
 
-            <div className="mb-6 flex flex-col">
+            <div className="mb-8 flex flex-col">
               {NAV_CATEGORIES.map((item) => (
                 <Link
                   key={item}
                   to={`/${item}`}
                   onClick={closeMobileMenu}
-                  className="flex items-center justify-between border-b border-orange-100 py-3 text-sm font-bold uppercase transition hover:text-[#7c3aed]"
+                  className="flex items-center justify-between border-b border-[#e4e1da] py-3.5 text-xs font-semibold tracking-[0.12em] text-[#30362c] uppercase transition hover:pl-1 hover:text-[#5e6450]"
                 >
                   {item}
-                  <FaChevronRight size={11} className="text-gray-300" />
+                  <FaChevronRight size={11} className="text-[#a6a397]" />
                 </Link>
               ))}
 
               <button
                 type="button"
-                onClick={() =>
-                  setShowMobileOthers((open) => !open)
-                }
+                onClick={() => setShowMobileOthers((open) => !open)}
                 aria-expanded={showMobileOthers}
-                className="flex items-center justify-between border-b border-orange-100 py-3 text-left text-sm font-bold uppercase transition hover:text-[#7c3aed]"
+                className="flex items-center justify-between border-b border-[#e4e1da] py-3.5 text-left text-xs font-semibold tracking-[0.12em] text-[#30362c] uppercase transition hover:text-[#5e6450]"
               >
                 Others
                 <FaChevronDown
                   size={11}
-                  className={`text-gray-300 transition-transform duration-300 ${
+                  className={`text-[#a6a397] transition-transform duration-300 ${
                     showMobileOthers ? "rotate-180" : ""
                   }`}
                 />
@@ -337,23 +331,23 @@ export default function Navbar({ variant = "page" }) {
                     key={item.to}
                     to={item.to}
                     onClick={closeMobileMenu}
-                    className="flex items-center justify-between border-b border-orange-100 py-3 pl-5 text-sm font-semibold uppercase transition hover:text-[#7c3aed]"
+                    className="flex items-center justify-between border-b border-[#e4e1da] bg-[#f1efe9]/60 py-3.5 pl-5 text-xs font-medium tracking-[0.1em] text-[#5e6450] uppercase transition hover:text-[#30362c]"
                   >
                     {item.label}
-                    <FaChevronRight size={11} className="text-gray-300" />
+                    <FaChevronRight size={11} className="text-[#a6a397]" />
                   </Link>
                 ))}
             </div>
 
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-400">
+            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a66b4f]">
               Your account
             </p>
 
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-0.5">
               <button
                 type="button"
                 onClick={handleProfileClick}
-                className="flex items-center gap-3 border-b border-orange-100 py-3 text-left text-sm font-semibold"
+                className={mobileAccountLinkClasses}
               >
                 <FaUser size={14} /> My Account
               </button>
@@ -361,11 +355,11 @@ export default function Navbar({ variant = "page" }) {
               <Link
                 to="/wishlist"
                 onClick={closeMobileMenu}
-                className="flex items-center gap-3 border-b border-orange-100 py-3 text-sm font-semibold"
+                className={mobileAccountLinkClasses}
               >
                 <FaHeart size={14} /> Wishlist
                 {wishlistItems.length > 0 && (
-                  <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
+                  <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#a66b4f] px-1.5 text-[10px] font-semibold text-white">
                     {wishlistItems.length}
                   </span>
                 )}
@@ -374,11 +368,11 @@ export default function Navbar({ variant = "page" }) {
               <Link
                 to="/cart"
                 onClick={closeMobileMenu}
-                className="flex items-center gap-3 border-b border-orange-100 py-3 text-sm font-semibold"
+                className={mobileAccountLinkClasses}
               >
                 <FaShoppingCart size={14} /> Cart
                 {cartItems.length > 0 && (
-                  <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] text-white">
+                  <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#a66b4f] px-1.5 text-[10px] font-semibold text-white">
                     {cartItems.length}
                   </span>
                 )}
@@ -387,7 +381,7 @@ export default function Navbar({ variant = "page" }) {
               <Link
                 to="/help"
                 onClick={closeMobileMenu}
-                className="flex items-center gap-3 border-b border-orange-100 py-3 text-sm font-semibold"
+                className={mobileAccountLinkClasses}
               >
                 Help
               </Link>
@@ -401,27 +395,32 @@ export default function Navbar({ variant = "page" }) {
           <button
             type="button"
             aria-label="Close account sidebar"
-            className="fixed inset-0 z-[2000] bg-black/50"
+            className="fixed inset-0 z-[2000] bg-[#242521]/45 backdrop-blur-[2px]"
             onClick={() => setShowSidebar(false)}
           />
 
-          <aside className="fixed right-0 top-0 z-[3000] h-full w-[85%] max-w-[320px] overflow-y-auto bg-white p-6 shadow-2xl">
-            <div className="mb-8 flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-[#7c3aed]">
-                My Account
-              </h2>
+          <aside className="fixed right-0 top-0 z-[3000] h-full w-[85%] max-w-[340px] overflow-y-auto border-l border-[#e4e1da] bg-[#faf9f6] p-6 shadow-[-12px_0_40px_rgba(36,37,33,0.14)]">
+            <div className="mb-8 flex items-center justify-between border-b border-[#e4e1da] pb-5">
+              <div>
+                <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a66b4f]">
+                  Welcome
+                </p>
+                <h2 className="font-serif text-2xl font-normal text-[#30362c]">
+                  My Account
+                </h2>
+              </div>
 
               <button
                 type="button"
                 onClick={() => setShowSidebar(false)}
                 aria-label="Close account sidebar"
-                className="text-2xl"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e4e1da] text-[#30362c] transition hover:bg-[#f1efe9]"
               >
-                <FaTimes />
+                <FaTimes size={14} />
               </button>
             </div>
 
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-0">
               {[
                 { label: "Profile", to: "/profile" },
                 { label: "My Addresses", to: "/addresses" },
@@ -435,7 +434,7 @@ export default function Navbar({ variant = "page" }) {
                   key={item.to}
                   to={item.to}
                   onClick={() => setShowSidebar(false)}
-                  className="border-b pb-3 text-lg"
+                  className="border-b border-[#e4e1da] py-4 text-sm font-medium text-[#30362c] transition hover:pl-1 hover:text-[#5e6450]"
                 >
                   {item.label}
                 </Link>
@@ -444,7 +443,7 @@ export default function Navbar({ variant = "page" }) {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="mt-4 rounded-lg bg-red-500 py-3 text-white"
+                className="mt-6 rounded-full bg-[#30362c] py-3 text-xs font-semibold tracking-[0.16em] text-white uppercase transition hover:bg-[#5e6450]"
               >
                 Logout
               </button>

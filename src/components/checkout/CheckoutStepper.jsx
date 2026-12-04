@@ -1,3 +1,4 @@
+
 import {
   FaShoppingCart,
   FaMapMarkerAlt,
@@ -34,75 +35,56 @@ export default function CheckoutStepper() {
   ];
 
   return (
-    <div className="bg-white rounded-2xl sm:rounded-3xl shadow-sm border border-gray-200 p-3 sm:p-8">
-
-      <div className="flex items-center justify-between relative">
-
+    <div className="rounded-2xl sm:rounded-3xl border border-[#e4e1da] bg-white p-4 shadow-sm sm:p-7">
+      <div className="relative flex items-start justify-between">
         {steps.map((step, index) => (
           <div
             key={step.id}
-            className="flex-1 flex flex-col items-center relative"
+            className="relative flex flex-1 flex-col items-center"
           >
-
-            {/* Line */}
-
+            {/* Connecting line */}
             {index !== steps.length - 1 && (
               <div
-                className={`absolute top-4 sm:top-6 left-1/2 w-full h-0.5 sm:h-1 ${
+                className={`absolute left-1/2 top-4 h-[2px] w-full sm:top-6 ${
                   step.status === "completed"
-                    ? "bg-green-500"
-                    : "bg-gray-300"
+                    ? "bg-[#5e6450]"
+                    : "bg-[#e4e1da]"
                 }`}
               />
             )}
 
-            {/* Circle */}
-
+            {/* Step icon */}
             <div
-              className={`relative z-10 w-8 h-8 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-xs sm:text-xl transition-all duration-300
-
-                ${
-                  step.status === "completed"
-                    ? "bg-green-500 text-white shadow-lg"
-                    : ""
-                }
-
-                ${
-                  step.status === "active"
-                    ? "bg-indigo-600 text-white ring-4 sm:ring-8 ring-indigo-100 scale-105 sm:scale-110"
-                    : ""
-                }
-
-                ${
-                  step.status === "upcoming"
-                    ? "bg-gray-200 text-gray-500"
-                    : ""
-                }
-
-              `}
+              className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-xs transition-all duration-300 sm:h-12 sm:w-12 sm:text-base ${
+                step.status === "completed"
+                  ? "bg-[#5e6450] text-white"
+                  : step.status === "active"
+                    ? "scale-105 bg-[#30362c] text-white ring-4 ring-[#e9e9df] sm:ring-[6px]"
+                    : "border border-[#e4e1da] bg-[#f1efe9] text-[#99968c]"
+              }`}
             >
               {step.icon}
             </div>
 
-            {/* Title */}
-
+            {/* Step title */}
             <p
-              className={`mt-1.5 sm:mt-4 text-[10px] sm:text-base font-semibold
-
-                ${
-                  step.status === "active"
-                    ? "text-indigo-600"
-                    : "text-gray-600"
-                }
-
-              `}
+              className={`mt-3 text-[10px] font-semibold tracking-wide sm:mt-4 sm:text-sm ${
+                step.status === "active"
+                  ? "text-[#30362c]"
+                  : step.status === "completed"
+                    ? "text-[#5e6450]"
+                    : "text-[#99968c]"
+              }`}
             >
               {step.title}
             </p>
 
+            {/* Active indicator */}
+            {step.status === "active" && (
+              <span className="mt-1 h-1 w-5 rounded-full bg-[#a66b4f] sm:w-7" />
+            )}
           </div>
         ))}
-
       </div>
     </div>
   );

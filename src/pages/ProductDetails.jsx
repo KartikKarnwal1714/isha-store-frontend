@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useCart } from "../CartContext";
@@ -10,9 +11,10 @@ import {
   FaArrowRight,
   FaHeart,
 } from "react-icons/fa";
+
 import { API_URL } from "../utils/apiUrl";
 
-// ---------- colour-wise stock helpers ----------
+// COLOUR-WISE STOCK HELPERS
 const getColorStock = (color) =>
   (color?.sizes || []).reduce(
     (sum, size) => sum + Math.max(Number(size?.stock || 0), 0),
@@ -42,21 +44,17 @@ export default function ProductDetails() {
   const { id } = useParams();
 
   const { addToCart } = useCart();
-  const { wishlistItems, addToWishlist, removeFromWishlist } =
-    useWishlist();
+
+  const {
+    wishlistItems,
+    addToWishlist,
+    removeFromWishlist,
+  } = useWishlist();
 
   const [product, setProduct] = useState(null);
   const [similarProducts, setSimilarProducts] = useState([]);
-  const [
-  frequentlyBoughtProducts,
-  setFrequentlyBoughtProducts,
-] = useState([]);
-
-const [
-  frequentlyBoughtLoading,
-  setFrequentlyBoughtLoading,
-] = useState(true);
-
+  const [frequentlyBoughtProducts, setFrequentlyBoughtProducts] = useState([]);
+  const [frequentlyBoughtLoading, setFrequentlyBoughtLoading] = useState(true);
   const [loading, setLoading] = useState(true);
 
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
@@ -68,7 +66,6 @@ const [
     show: false,
     text: "",
   });
-
 
   const showPopupMessage = (message) => {
     setPopup({ show: true, text: message });
@@ -84,7 +81,7 @@ const [
       item?.images?.[0]?.url ||
       item?.images?.[0] ||
       item?.image ||
-      "https://via.placeholder.com/600"
+      "https://via.placeholder.com/500"
     );
   };
 
@@ -102,22 +99,20 @@ const [
     );
   };
 
+  // FETCH PRODUCT AND RECOMMENDATIONS
   const fetchProduct = async () => {
     try {
       setLoading(true);
       setFrequentlyBoughtLoading(true);
 
-      const productRes = await fetch(
-        `${API_URL}/products/${id}`
-      );
-
+      const productRes = await fetch(`${API_URL}/products/${id}`);
       const productData = await productRes.json();
 
       if (productData.success) {
         const foundProduct = productData.product;
+
         setProduct(foundProduct);
 
-        // Start on the first colour that is still in stock
         const firstAvailableColorIndex = Math.max(
           (foundProduct.colors || []).findIndex(
             (color) => getColorStock(color) > 0
@@ -129,9 +124,11 @@ const [
           foundProduct.colors?.[firstAvailableColorIndex];
 
         setSelectedColorIndex(firstAvailableColorIndex);
+
         setSelectedSizeIndex(
           getFirstInStockSizeIndex(defaultColor)
         );
+
         setColorStartIndex(
           firstAvailableColorIndex >= 4
             ? firstAvailableColorIndex - 3
@@ -147,82 +144,70 @@ const [
 
         setSelectedImage(firstImage);
 
-       const customer = JSON.parse(
-  localStorage.getItem("customer") ||
-    "null"
-);
+        const customer = JSON.parse(
+          localStorage.getItem("customer") || "null"
+        );
 
-fetch(
-  `${API_URL}/products/${foundProduct._id}/view`,
-  {
-    method: "POST",
+        fetch(
+          `${API_URL}/products/${foundProduct._id}/view`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              userId: customer?._id || null,
+            }),
+          }
+        ).catch((viewError) => {
+          console.log("Product view tracking error:", viewError);
+        });
 
-    headers: {
-      "Content-Type":
-        "application/json",
-    },
+        const recommendationRes = await fetch(
+          `${API_URL}/products/${foundProduct._id}/recommendations?limit=8`
+        );
 
-    body: JSON.stringify({
-      userId: customer?._id || null,
-    }),
-  }
-).catch((viewError) => {
-  console.log(
-    "Product view tracking error:",
-    viewError
-  );
-});
+        const recommendationData = await recommendationRes.json();
 
-const recommendationRes = await fetch(
-  `${API_URL}/products/${foundProduct._id}/recommendations?limit=8`
-);
+        if (recommendationData.success) {
+          setSimilarProducts(
+            Array.isArray(recommendationData.recommendations)
+              ? recommendationData.recommendations
+              : []
+          );
+        } else {
+          setSimilarProducts([]);
+        }
 
-const recommendationData =
-  await recommendationRes.json();
+        try {
+          setFrequentlyBoughtLoading(true);
 
-if (recommendationData.success) {
-  setSimilarProducts(
-    Array.isArray(
-      recommendationData.recommendations
-    )
-      ? recommendationData.recommendations
-      : []
-  );
-} else {
-  setSimilarProducts([]);
-}
-try {
-  setFrequentlyBoughtLoading(true);
+          const frequentlyBoughtRes = await fetch(
+            `${API_URL}/products/${foundProduct._id}/frequently-bought?limit=8`
+          );
 
-  const frequentlyBoughtRes = await fetch(
-    `${API_URL}/products/${foundProduct._id}/frequently-bought?limit=8`
-  );
+          const frequentlyBoughtData =
+            await frequentlyBoughtRes.json();
 
-  const frequentlyBoughtData =
-    await frequentlyBoughtRes.json();
+          if (frequentlyBoughtData.success) {
+            setFrequentlyBoughtProducts(
+              Array.isArray(frequentlyBoughtData.products)
+                ? frequentlyBoughtData.products
+                : []
+            );
+          } else {
+            setFrequentlyBoughtProducts([]);
+          }
+        } catch (frequentlyBoughtError) {
+          console.log(
+            "Frequently bought error:",
+            frequentlyBoughtError
+          );
 
-  if (frequentlyBoughtData.success) {
-    setFrequentlyBoughtProducts(
-      Array.isArray(
-        frequentlyBoughtData.products
-      )
-        ? frequentlyBoughtData.products
-        : []
-    );
-  } else {
-    setFrequentlyBoughtProducts([]);
-  }
-} catch (frequentlyBoughtError) {
-  console.log(
-    "Frequently bought error:",
-    frequentlyBoughtError
-  );
-
-  setFrequentlyBoughtProducts([]);
-} finally {
-  setFrequentlyBoughtLoading(false);
-}
-
+          setFrequentlyBoughtProducts([]);
+        } finally {
+          setFrequentlyBoughtLoading(false);
+        }
       }
     } catch (error) {
       console.log("Product detail error:", error);
@@ -230,6 +215,7 @@ try {
       setLoading(false);
     }
   };
+
   useEffect(() => {
     fetchProduct();
   }, [id]);
@@ -245,18 +231,25 @@ try {
         ];
 
   const sellingPrice = Number(
-    selectedSize?.price > 0 ? selectedSize.price : product?.price || 0
+    selectedSize?.price > 0
+      ? selectedSize.price
+      : product?.price || 0
   );
 
   const originalPrice = Number(
     selectedSize?.originalPrice > 0
       ? selectedSize.originalPrice
-      : product?.originalPrice || product?.mrp || product?.MRP || 0
+      : product?.originalPrice ||
+        product?.mrp ||
+        product?.MRP ||
+        0
   );
 
   const discount =
     originalPrice > sellingPrice
-      ? Math.round(((originalPrice - sellingPrice) / originalPrice) * 100)
+      ? Math.round(
+          ((originalPrice - sellingPrice) / originalPrice) * 100
+        )
       : 0;
 
   const descriptionPoints =
@@ -269,6 +262,7 @@ try {
     ? wishlistItems.find((item) => item._id === product._id)
     : false;
 
+  // COLOUR DISPLAY
   const getColorValue = (color) => {
     const name = color?.colorName?.toLowerCase()?.trim();
 
@@ -312,7 +306,6 @@ try {
   };
 
   const handleColorSelect = (actualIndex) => {
-    // Out-of-stock colours cannot be selected
     if (getColorStock(product.colors?.[actualIndex]) <= 0) {
       showPopupMessage(
         `${product.colors?.[actualIndex]?.colorName || "This colour"} is out of stock ❌`
@@ -321,6 +314,7 @@ try {
     }
 
     setSelectedColorIndex(actualIndex);
+
     setSelectedSizeIndex(
       getFirstInStockSizeIndex(product.colors?.[actualIndex])
     );
@@ -335,6 +329,7 @@ try {
     setSelectedImage(image);
   };
 
+  // ADD TO CART
   const handleAddToCart = () => {
     if (!product) return;
 
@@ -344,9 +339,7 @@ try {
     }
 
     if (getColorStock(selectedColor) <= 0) {
-      showPopupMessage(
-        `${selectedColor.colorName} is out of stock ❌`
-      );
+      showPopupMessage(`${selectedColor.colorName} is out of stock ❌`);
       return;
     }
 
@@ -374,6 +367,7 @@ try {
     showPopupMessage("Added To Cart 🛒");
   };
 
+  // WISHLIST
   const toggleWishlist = () => {
     if (!product) return;
 
@@ -393,187 +387,221 @@ try {
     }
   };
 
-  const RecommendationProductCard = ({
-  item,
-}) => {
-  const itemPrice = getPrice(item);
-  const itemOriginalPrice =
-    getOriginalPrice(item);
+  // RECOMMENDATION PRODUCT CARD
+  const RecommendationProductCard = ({ item }) => {
+    const itemPrice = getPrice(item);
+    const itemOriginalPrice = getOriginalPrice(item);
 
-  return (
-    <Link
-      to={`/product/${item._id}`}
-      className="min-w-[150px] sm:min-w-[260px] bg-white rounded-xl sm:rounded-[25px] shadow overflow-hidden hover:shadow-xl transition"
-    >
-      <img
-        src={getImage(item)}
-        alt={item.name}
-        className="h-[150px] sm:h-[300px] w-full object-cover"
-      />
+    return (
+      <Link
+        to={`/product/${item._id}`}
+        className="group min-w-[155px] overflow-hidden bg-white sm:min-w-[240px]"
+      >
+        <div className="overflow-hidden bg-[#f1efe9]">
+          <img
+            src={getImage(item)}
+            alt={item.name}
+            className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+        </div>
 
-      <div className="p-2.5 sm:p-5">
-        <p className="text-gray-500 text-[11px] sm:text-base font-semibold">
-          {item.brand}
-        </p>
-
-        <h3 className="text-xs sm:text-lg font-bold mt-1 line-clamp-2">
-          {item.name}
-        </h3>
-
-        <div className="flex items-center gap-2 mt-1.5 sm:mt-3">
-          <p className="text-sm sm:text-2xl font-black">
-            ₹{itemPrice}
+        <div className="pt-3">
+          <p className="text-[9px] uppercase tracking-[1.5px] text-[#88877f]">
+            {item.brand}
           </p>
 
-          {itemOriginalPrice > itemPrice && (
-            <p className="text-[10px] sm:text-sm text-gray-400 line-through">
-              ₹{itemOriginalPrice}
+          <h3 className="mt-1 line-clamp-2 text-xs font-medium leading-relaxed text-[#30362c] transition-colors group-hover:text-[#a66b4f] sm:text-sm">
+            {item.name}
+          </h3>
+
+          <div className="mt-2 flex items-center gap-2">
+            <p className="text-sm font-semibold text-[#30362c]">
+              ₹{itemPrice}
             </p>
-          )}
+
+            {itemOriginalPrice > itemPrice && (
+              <p className="text-[10px] text-[#99978e] line-through">
+                ₹{itemOriginalPrice}
+              </p>
+            )}
+          </div>
+
+          <div className="mt-2 flex items-center gap-1 text-[10px] text-[#77766f]">
+            <span className="text-[#a66b4f]">★</span>
+
+            <span className="font-semibold text-[#30362c]">
+              {Number(item.averageRating || 0).toFixed(1)}
+            </span>
+
+            <span>({item.totalReviews || 0})</span>
+          </div>
         </div>
+      </Link>
+    );
+  };
 
-        <div className="flex items-center gap-2 mt-3">
-          <span className="text-yellow-500">
-            ★
-          </span>
-
-          <span className="font-bold">
-            {Number(
-              item.averageRating || 0
-            ).toFixed(1)}
-          </span>
-
-          <span className="text-sm text-gray-500">
-            ({item.totalReviews || 0})
-          </span>
-        </div>
-      </div>
-    </Link>
-  );
-};
-
-
+  // LOADING
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-3xl font-black">
-        Loading Product...
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#faf9f6] text-[#30362c]">
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#e4e1da] border-t-[#5e6450]" />
+
+        <p className="mt-5 text-[10px] font-medium uppercase tracking-[3px]">
+          Loading Product...
+        </p>
       </div>
     );
   }
 
+  // PRODUCT NOT FOUND
   if (!product) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-3xl font-black">
-        Product Not Found
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#faf9f6] px-5 text-center text-[#30362c]">
+        <h1 className="font-serif text-4xl">
+          Product Not Found
+        </h1>
+
+        <Link
+          to="/"
+          className="mt-7 border border-[#30362c] px-7 py-3 text-[10px] uppercase tracking-[2px] transition hover:bg-[#30362c] hover:text-white"
+        >
+          Back to Home
+        </Link>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f7f7]">
+    <div className="min-h-screen bg-[#faf9f6] text-[#30362c]">
       {popup.show && (
-        <div className="fixed inset-0 flex items-center justify-center z-[5000]">
-          <div className="bg-white px-10 py-6 rounded-[30px] shadow-2xl border animate-bounce">
-            <h2 className="text-2xl font-black text-black">
+        <div className="fixed inset-0 z-[5000] flex items-center justify-center bg-[#30362c]/20 px-5">
+          <div className="border border-[#e4e1da] bg-[#faf9f6] px-8 py-6 shadow-2xl sm:px-12">
+            <p className="text-center font-serif text-xl text-[#30362c] sm:text-2xl">
               {popup.text}
-            </h2>
+            </p>
           </div>
         </div>
       )}
 
       <Navbar variant="page" />
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12 grid lg:grid-cols-2 gap-6 sm:gap-14">
-        <div className="flex flex-col sm:flex-row gap-3 sm:gap-5">
-          <div className="order-2 sm:order-1 flex sm:flex-col gap-2 sm:gap-4 sm:w-24 sm:max-h-[650px] overflow-x-auto sm:overflow-x-hidden sm:overflow-y-auto pb-1 sm:pb-0 sm:pr-2">
+      {/* BREADCRUMB */}
+      <div className="mx-auto max-w-[1440px] px-4 pt-6 sm:px-8 sm:pt-8">
+        <p className="text-[9px] uppercase tracking-[2px] text-[#88877f]">
+          <Link to="/" className="transition hover:text-[#a66b4f]">
+            Home
+          </Link>
+          <span className="mx-2">/</span>
+          <span className="text-[#30362c]">
+            {product.name}
+          </span>
+        </p>
+      </div>
+
+      {/* PRODUCT DETAILS */}
+      <section className="mx-auto grid max-w-[1440px] grid-cols-1 gap-7 px-4 py-7 sm:px-8 sm:py-12 lg:grid-cols-2 lg:gap-14">
+        {/* PRODUCT IMAGE GALLERY */}
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:gap-5">
+          {/* THUMBNAILS */}
+          <div className="order-2 flex gap-2 overflow-x-auto pb-2 sm:order-1 sm:max-h-[680px] sm:w-[90px] sm:shrink-0 sm:flex-col sm:overflow-x-hidden sm:overflow-y-auto sm:pb-0 sm:pr-2">
             {productImages?.map((img, index) => (
               <button
                 key={index}
+                type="button"
                 onClick={() => setSelectedImage(img)}
-                className={`rounded-xl sm:rounded-2xl overflow-hidden border-2 shrink-0 ${
+                className={`shrink-0 overflow-hidden border transition sm:w-full ${
                   selectedImage === img
-                    ? "border-black"
-                    : "border-gray-200"
+                    ? "border-[#5e6450]"
+                    : "border-[#e4e1da] hover:border-[#a66b4f]"
                 }`}
               >
                 <img
                   src={img}
-                  alt=""
-                  className="w-16 h-16 sm:w-full sm:h-24 object-cover"
+                  alt={`Product view ${index + 1}`}
+                  className="h-[68px] w-[58px] object-cover sm:aspect-[3/4] sm:h-auto sm:w-full"
                 />
               </button>
             ))}
           </div>
 
-          <div className="order-1 sm:order-2 flex-1 bg-white rounded-2xl sm:rounded-[35px] overflow-hidden shadow">
+          {/* MAIN IMAGE */}
+          <div className="order-1 min-w-0 flex-1 overflow-hidden bg-[#f1efe9] sm:order-2">
             <img
-              src={selectedImage || "https://via.placeholder.com/600"}
+              src={selectedImage || "https://via.placeholder.com/500"}
               alt={product.name}
-              className="w-full h-[280px] sm:h-[650px] object-cover"
+              className="aspect-[4/5] max-h-[780px] w-full object-cover"
             />
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl sm:rounded-[35px] shadow p-4 sm:p-10">
-          <p className="text-sm sm:text-xl font-bold text-gray-500">
-            {product.brand}
-          </p>
+        {/* PRODUCT INFORMATION */}
+        <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+          <div className="border-b border-[#e4e1da] pb-6 sm:pb-8">
+            <p className="text-[10px] font-medium uppercase tracking-[3px] text-[#a66b4f]">
+              {product.brand || "OGY STORE"}
+            </p>
 
-          <h1 className="text-xl sm:text-4xl font-black mt-2 sm:mt-3 leading-tight">
-            {product.name}
-          </h1>
+            <h1 className="mt-3 font-serif text-3xl font-normal leading-tight text-[#30362c] sm:text-4xl lg:text-5xl">
+              {product.name}
+            </h1>
 
-          <div className="flex flex-wrap items-end gap-2 sm:gap-4 mt-4 sm:mt-8">
-            {discount > 0 && (
-              <span className="text-base sm:text-3xl text-red-600">
-                -{discount}%
+            {/* PRICE */}
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <span className="text-2xl font-semibold text-[#30362c] sm:text-3xl">
+                ₹{sellingPrice}
               </span>
-            )}
 
-            <span className="text-2xl sm:text-5xl font-black">
-              ₹{sellingPrice}
-            </span>
+              {originalPrice > sellingPrice && (
+                <span className="text-sm text-[#99978e] line-through sm:text-base">
+                  ₹{originalPrice}
+                </span>
+              )}
 
-            {originalPrice > 0 && (
-              <span className="text-sm sm:text-2xl text-gray-400 line-through mb-0.5 sm:mb-2">
-                M.R.P ₹{originalPrice}
-              </span>
-            )}
+              {discount > 0 && (
+                <span className="bg-[#f1e7df] px-3 py-1 text-[9px] font-semibold uppercase tracking-[1px] text-[#a66b4f]">
+                  {discount}% OFF
+                </span>
+              )}
+            </div>
+
+            <p className="mt-3 text-[10px] tracking-wide text-[#88877f]">
+              Inclusive of all taxes
+            </p>
           </div>
 
-          <p className="mt-2 sm:mt-3 text-xs sm:text-base text-gray-700">
-            Inclusive of all taxes
-          </p>
+          {/* COLOUR SELECTOR */}
+          <div className="border-b border-[#e4e1da] py-6 sm:py-7">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[11px] font-semibold uppercase tracking-[2px]">
+                Select Colour
+              </h2>
 
-          <div className="mt-6 sm:mt-10">
-            <h2 className="text-base sm:text-2xl font-black mb-2.5 sm:mb-5">
-              Select Color
-            </h2>
+              <span className="text-xs text-[#77766f]">
+                {selectedColor?.colorName || ""}
+              </span>
+            </div>
 
-            <div className="flex items-center gap-2 sm:gap-4">
+            <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
+                type="button"
                 onClick={handlePrevColors}
                 disabled={colorStartIndex === 0}
-                className={`w-8 h-8 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center transition ${
-                  colorStartIndex === 0
-                    ? "opacity-40 cursor-not-allowed"
-                    : "hover:bg-black hover:text-white"
-                }`}
+                aria-label="Previous colours"
+                className="flex h-8 w-8 items-center justify-center border border-[#dcd9d0] transition hover:bg-[#30362c] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
               >
-                <FaArrowLeft size={13} />
+                <FaArrowLeft size={11} />
               </button>
 
-              <div className="flex gap-2 sm:gap-4">
+              <div className="flex flex-wrap gap-3">
                 {visibleColors?.length > 0 ? (
                   visibleColors.map((color, index) => {
                     const actualIndex = colorStartIndex + index;
-
-                    const colorOutOfStock =
-                      getColorStock(color) <= 0;
+                    const colorOutOfStock = getColorStock(color) <= 0;
 
                     return (
                       <button
                         key={actualIndex}
+                        type="button"
                         onClick={() => handleColorSelect(actualIndex)}
                         disabled={colorOutOfStock}
                         title={
@@ -581,56 +609,56 @@ try {
                             ? `${color.colorName} - Out of stock`
                             : color.colorName
                         }
-                        className={`relative overflow-hidden w-10 h-10 sm:w-16 sm:h-16 rounded-full border-2 sm:border-4 shrink-0 transition ${
+                        aria-label={color.colorName}
+                        className={`relative h-9 w-9 overflow-hidden rounded-full border-2 transition ${
                           selectedColorIndex === actualIndex
-                            ? "border-black scale-110"
-                            : "border-gray-300"
+                            ? "border-[#5e6450] p-[3px]"
+                            : "border-transparent hover:border-[#b5b1a6]"
                         } ${
                           colorOutOfStock
-                            ? "opacity-40 cursor-not-allowed"
+                            ? "cursor-not-allowed opacity-40"
                             : ""
                         }`}
-                        style={{
-                          backgroundColor: getColorValue(color),
-                        }}
                       >
+                        <span
+                          className="block h-full w-full rounded-full border border-black/10"
+                          style={{
+                            backgroundColor: getColorValue(color),
+                          }}
+                        />
+
                         {colorOutOfStock && (
                           <span className="absolute inset-0 flex items-center justify-center">
-                            <span className="block w-[140%] h-0.5 bg-red-600 rotate-45"></span>
+                            <span className="block h-px w-[140%] rotate-45 bg-red-600" />
                           </span>
                         )}
                       </button>
                     );
                   })
                 ) : (
-                  <p className="text-red-500 font-semibold">
-                    No color available
+                  <p className="text-sm text-red-500">
+                    No colour available
                   </p>
                 )}
               </div>
 
               <button
+                type="button"
                 onClick={handleNextColors}
                 disabled={
                   !product.colors ||
                   colorStartIndex + 4 >= product.colors.length
                 }
-                className={`w-8 h-8 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center transition ${
-                  !product.colors ||
-                  colorStartIndex + 4 >= product.colors.length
-                    ? "opacity-40 cursor-not-allowed"
-                    : "hover:bg-black hover:text-white"
-                }`}
+                aria-label="Next colours"
+                className="flex h-8 w-8 items-center justify-center border border-[#dcd9d0] transition hover:bg-[#30362c] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
               >
-                <FaArrowRight size={13} />
+                <FaArrowRight size={11} />
               </button>
             </div>
 
             {selectedColor && (
-              <p className="mt-3 text-xs sm:text-base font-semibold">
-                <span className="text-gray-700">
-                  {selectedColor.colorName}
-                </span>
+              <p className="mt-4 text-[10px] tracking-wide text-[#77766f]">
+                {selectedColor.colorName}
 
                 {getColorStock(selectedColor) <= 0 ? (
                   <span className="ml-2 text-red-600">
@@ -638,11 +666,11 @@ try {
                   </span>
                 ) : getColorStock(selectedColor) <=
                   getColorThreshold(selectedColor) ? (
-                  <span className="ml-2 text-orange-600">
+                  <span className="ml-2 text-[#a66b4f]">
                     Only {getColorStock(selectedColor)} left in this colour
                   </span>
                 ) : (
-                  <span className="ml-2 text-green-600">
+                  <span className="ml-2 text-[#5e6450]">
                     In stock
                   </span>
                 )}
@@ -650,25 +678,27 @@ try {
             )}
           </div>
 
-          <div className="mt-5 sm:mt-8">
-            <h2 className="text-base sm:text-2xl font-black mb-2.5 sm:mb-5">
+          {/* SIZE SELECTOR */}
+          <div className="border-b border-[#e4e1da] py-6 sm:py-7">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[2px]">
               Select Size
             </h2>
 
-            <div className="flex gap-2 sm:gap-4 flex-wrap">
+            <div className="mt-5 flex flex-wrap gap-2">
               {selectedColor?.sizes?.length > 0 ? (
                 selectedColor.sizes.map((size, index) => (
                   <button
                     key={index}
+                    type="button"
                     disabled={Number(size.stock) <= 0}
                     onClick={() => setSelectedSizeIndex(index)}
-                    className={`w-10 h-10 sm:w-16 sm:h-16 rounded-full border font-black text-xs sm:text-lg ${
+                    className={`flex h-11 min-w-12 items-center justify-center border px-3 text-xs font-medium transition ${
                       selectedSizeIndex === index
-                        ? "bg-black text-white"
-                        : "bg-white text-black"
+                        ? "border-[#30362c] bg-[#30362c] text-white"
+                        : "border-[#dcd9d0] text-[#30362c] hover:border-[#5e6450]"
                     } ${
                       Number(size.stock) <= 0
-                        ? "opacity-40 cursor-not-allowed"
+                        ? "cursor-not-allowed opacity-30 line-through"
                         : ""
                     }`}
                   >
@@ -676,26 +706,30 @@ try {
                   </button>
                 ))
               ) : (
-                <p className="text-red-500 font-semibold">
+                <p className="text-sm text-red-500">
                   No size available
                 </p>
               )}
             </div>
           </div>
 
-          <div className="mt-6 sm:mt-10">
-            <h2 className="text-base sm:text-2xl font-black mb-2 sm:mb-4">
+          {/* DESCRIPTION */}
+          <div className="py-6 sm:py-7">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[2px]">
               Product Description
             </h2>
 
             {descriptionPoints.length > 0 ? (
-              <ul className="list-disc pl-5 sm:pl-6 space-y-1.5 sm:space-y-3 text-gray-700 text-xs sm:text-lg">
+              <ul className="mt-4 space-y-3 text-xs leading-7 text-[#77766f] sm:text-sm">
                 {descriptionPoints.map((point, index) => (
-                  <li key={index}>{point}</li>
+                  <li key={index} className="flex gap-3">
+                    <span className="mt-3 h-1 w-1 shrink-0 rounded-full bg-[#a66b4f]" />
+                    {point}
+                  </li>
                 ))}
               </ul>
             ) : (
-              <ul className="list-disc pl-5 sm:pl-6 space-y-1.5 sm:space-y-3 text-gray-700 text-xs sm:text-lg">
+              <ul className="mt-4 space-y-3 text-xs leading-7 text-[#77766f] sm:text-sm">
                 <li>Premium quality product for daily use</li>
                 <li>Comfortable fitting and stylish look</li>
                 <li>Best choice for casual and regular wear</li>
@@ -704,112 +738,125 @@ try {
             )}
           </div>
 
-          <div className="flex gap-2 sm:gap-4 mt-6 sm:mt-10">
+          {/* CART AND WISHLIST */}
+          <div className="flex gap-3">
             <button
+              type="button"
               onClick={handleAddToCart}
               disabled={
                 !selectedColor ||
                 !selectedSize ||
                 Number(selectedSize?.stock) <= 0
               }
-              className={`flex-1 py-3 sm:py-5 rounded-xl sm:rounded-2xl text-sm sm:text-xl font-black transition ${
+              className={`flex-1 py-4 text-[10px] font-semibold uppercase tracking-[2px] transition sm:py-5 ${
                 !selectedColor ||
                 !selectedSize ||
                 Number(selectedSize?.stock) <= 0
-                  ? "bg-gray-400 text-white cursor-not-allowed"
-                  : "bg-black text-white hover:bg-gray-800"
+                  ? "cursor-not-allowed bg-[#d4d1c9] text-[#77766f]"
+                  : "bg-[#30362c] text-white hover:bg-[#5e6450]"
               }`}
             >
               {!selectedColor || !selectedSize
                 ? "Unavailable"
                 : Number(selectedSize?.stock) <= 0
                 ? "Out of Stock"
-                : "Add To Cart"}
+                : "Add to Cart"}
             </button>
 
             <button
+              type="button"
               onClick={toggleWishlist}
-              className={`w-14 sm:w-20 rounded-xl sm:rounded-2xl flex items-center justify-center text-lg sm:text-2xl transition ${
+              aria-label="Toggle wishlist"
+              className={`flex w-14 shrink-0 items-center justify-center border transition sm:w-16 ${
                 isWishlisted
-                  ? "bg-red-500 text-white"
-                  : "bg-gray-100 hover:bg-black hover:text-white"
+                  ? "border-[#a66b4f] bg-[#a66b4f] text-white"
+                  : "border-[#dcd9d0] text-[#30362c] hover:border-[#a66b4f] hover:text-[#a66b4f]"
               }`}
             >
               <FaHeart />
             </button>
           </div>
+
+          <p className="mt-5 text-center text-[9px] uppercase tracking-[1.5px] text-[#88877f]">
+            Thoughtfully selected. Made to be worn.
+          </p>
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-8 sm:pb-16">
-  <div className="border-t pt-6 sm:pt-10">
-    <div className="mb-4 sm:mb-8">
-      <p className="text-xs sm:text-sm uppercase tracking-[2px] sm:tracking-[4px] font-bold text-orange-500">
-        Purchased together
-      </p>
+      {/* FREQUENTLY BOUGHT TOGETHER */}
+      <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8 sm:py-14">
+        <div className="border-t border-[#e4e1da] pt-9 sm:pt-12">
+          <div className="mb-7">
+            <p className="text-[9px] font-medium uppercase tracking-[3px] text-[#a66b4f]">
+              Purchased Together
+            </p>
 
-      <h2 className="text-xl sm:text-4xl font-black mt-1.5 sm:mt-2">
-        Customers Also Bought
-      </h2>
+            <h2 className="mt-2 font-serif text-3xl font-normal text-[#30362c] sm:text-4xl">
+              Customers Also Bought
+            </h2>
 
-      <p className="text-gray-500 mt-2">
-        Products commonly purchased with this
-        item.
-      </p>
-    </div>
+            <p className="mt-2 text-xs text-[#88877f]">
+              Products commonly purchased with this item.
+            </p>
+          </div>
 
-    {frequentlyBoughtLoading ? (
-      <div className="py-12 text-center">
-        <div className="w-12 h-12 border-4 border-gray-200 border-t-black rounded-full animate-spin mx-auto" />
+          {frequentlyBoughtLoading ? (
+            <div className="py-12 text-center">
+              <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-[#e4e1da] border-t-[#5e6450]" />
 
-        <p className="text-gray-500 mt-4">
-          Loading recommendations...
-        </p>
+              <p className="mt-4 text-[10px] uppercase tracking-[2px] text-[#77766f]">
+                Loading recommendations...
+              </p>
+            </div>
+          ) : frequentlyBoughtProducts.length === 0 ? (
+            <p className="text-sm text-[#77766f]">
+              No frequently bought products found.
+            </p>
+          ) : (
+            <div className="flex gap-4 overflow-x-auto pb-5 sm:gap-6">
+              {frequentlyBoughtProducts.map((item) => (
+                <RecommendationProductCard
+                  key={item._id}
+                  item={item}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* SIMILAR PRODUCTS */}
+      <section className="mx-auto max-w-[1440px] px-4 pb-12 sm:px-8 sm:pb-16">
+        <div className="border-t border-[#e4e1da] pt-9 sm:pt-12">
+          <p className="text-[9px] font-medium uppercase tracking-[3px] text-[#a66b4f]">
+            Curated for You
+          </p>
+
+          <h2 className="mt-2 font-serif text-3xl font-normal text-[#30362c] sm:text-4xl">
+            You May Also Like
+          </h2>
+
+          {similarProducts.length === 0 ? (
+            <p className="mt-6 text-sm text-[#77766f]">
+              No recommendations available for this product.
+            </p>
+          ) : (
+            <div className="mt-7 flex gap-4 overflow-x-auto pb-5 sm:gap-6">
+              {similarProducts.map((item) => (
+                <RecommendationProductCard
+                  key={item._id}
+                  item={item}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* CUSTOMER REVIEWS */}
+      <div className="border-t border-[#e4e1da]">
+        <ReviewSection productId={product._id} />
       </div>
-    ) : frequentlyBoughtProducts.length ===
-      0 ? (
-      <p className="text-xl font-semibold text-gray-500">
-        No frequently bought products found.
-      </p>
-    ) : (
-      <div className="flex gap-3 sm:gap-6 overflow-x-auto pb-5">
-        {frequentlyBoughtProducts.map(
-          (item) => (
-            <RecommendationProductCard
-              key={item._id}
-              item={item}
-            />
-          )
-        )}
-      </div>
-    )}
-  </div>
-</section>
-
-<section className="max-w-7xl mx-auto px-4 sm:px-6 pb-8 sm:pb-16">
-  <div className="border-t pt-6 sm:pt-10">
-    <h2 className="text-xl sm:text-4xl font-black mb-4 sm:mb-8">
-      You May Also Like
-    </h2>
-
-    {similarProducts.length === 0 ? (
-      <p className="text-xl font-semibold text-gray-500">
-        No recommendations available for this product.
-      </p>
-    ) : (
-      <div className="flex gap-3 sm:gap-6 overflow-x-auto pb-5">
-        {similarProducts.map((item) => (
-          <RecommendationProductCard
-            key={item._id}
-            item={item}
-          />
-        ))}
-      </div>
-    )}
-  </div>
-</section>
-
-      <ReviewSection productId={product._id} />
     </div>
   );
 }
