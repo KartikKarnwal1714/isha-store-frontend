@@ -713,7 +713,52 @@ export default function ProductDetails() {
             </div>
           </div>
 
-          {/* DESCRIPTION */}
+          {/* CART AND WISHLIST - MOVED ABOVE DESCRIPTION */}
+          <div className="border-b border-[#e4e1da] py-6 sm:py-7">
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                disabled={
+                  !selectedColor ||
+                  !selectedSize ||
+                  Number(selectedSize?.stock) <= 0
+                }
+                className={`flex-1 py-4 text-[10px] font-semibold uppercase tracking-[2px] transition sm:py-5 ${
+                  !selectedColor ||
+                  !selectedSize ||
+                  Number(selectedSize?.stock) <= 0
+                    ? "cursor-not-allowed bg-[#d4d1c9] text-[#77766f]"
+                    : "bg-[#30362c] text-white hover:bg-[#5e6450]"
+                }`}
+              >
+                {!selectedColor || !selectedSize
+                  ? "Unavailable"
+                  : Number(selectedSize?.stock) <= 0
+                  ? "Out of Stock"
+                  : "Add to Cart"}
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleWishlist}
+                aria-label="Toggle wishlist"
+                className={`flex w-14 shrink-0 items-center justify-center border transition sm:w-16 ${
+                  isWishlisted
+                    ? "border-[#a66b4f] bg-[#a66b4f] text-white"
+                    : "border-[#dcd9d0] text-[#30362c] hover:border-[#a66b4f] hover:text-[#a66b4f]"
+                }`}
+              >
+                <FaHeart />
+              </button>
+            </div>
+
+            <p className="mt-5 text-center text-[9px] uppercase tracking-[1.5px] text-[#88877f]">
+              Thoughtfully selected. Made to be worn.
+            </p>
+          </div>
+
+          {/* DESCRIPTION - NOW BELOW CART BUTTONS */}
           <div className="py-6 sm:py-7">
             <h2 className="text-[11px] font-semibold uppercase tracking-[2px]">
               Product Description
@@ -737,49 +782,6 @@ export default function ProductDetails() {
               </ul>
             )}
           </div>
-
-          {/* CART AND WISHLIST */}
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={handleAddToCart}
-              disabled={
-                !selectedColor ||
-                !selectedSize ||
-                Number(selectedSize?.stock) <= 0
-              }
-              className={`flex-1 py-4 text-[10px] font-semibold uppercase tracking-[2px] transition sm:py-5 ${
-                !selectedColor ||
-                !selectedSize ||
-                Number(selectedSize?.stock) <= 0
-                  ? "cursor-not-allowed bg-[#d4d1c9] text-[#77766f]"
-                  : "bg-[#30362c] text-white hover:bg-[#5e6450]"
-              }`}
-            >
-              {!selectedColor || !selectedSize
-                ? "Unavailable"
-                : Number(selectedSize?.stock) <= 0
-                ? "Out of Stock"
-                : "Add to Cart"}
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleWishlist}
-              aria-label="Toggle wishlist"
-              className={`flex w-14 shrink-0 items-center justify-center border transition sm:w-16 ${
-                isWishlisted
-                  ? "border-[#a66b4f] bg-[#a66b4f] text-white"
-                  : "border-[#dcd9d0] text-[#30362c] hover:border-[#a66b4f] hover:text-[#a66b4f]"
-              }`}
-            >
-              <FaHeart />
-            </button>
-          </div>
-
-          <p className="mt-5 text-center text-[9px] uppercase tracking-[1.5px] text-[#88877f]">
-            Thoughtfully selected. Made to be worn.
-          </p>
         </div>
       </section>
 

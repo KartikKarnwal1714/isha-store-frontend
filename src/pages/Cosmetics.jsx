@@ -157,7 +157,7 @@ export default function Cosmetics() {
             </span>
 
             <h1 className="font-serif text-white text-4xl sm:text-6xl lg:text-8xl tracking-wide">
-              COSMETICS
+              PERSONAL CARE
             </h1>
 
             <p className="text-white/80 text-xs sm:text-sm mt-5 max-w-md leading-relaxed">

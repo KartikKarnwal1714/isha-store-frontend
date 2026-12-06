@@ -378,9 +378,9 @@ export default function Home() {
   const heroSlides = [
     {
       title: "OGY",
-      subtitle: "Fashion • Cosmetics • Jewellery",
+      subtitle: "Fashion • Personal Care • Jewellery",
       description:
-        "One store for clothes, beauty, jewellery, accessories and lifestyle products.",
+        "One store for clothes, personal care, jewellery, accessories and lifestyle products.",
       images: [
         "https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=500&auto=format&fit=crop",
         "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=500&auto=format&fit=crop",
@@ -412,7 +412,7 @@ export default function Home() {
       title: "BEAUTY & CARE",
       subtitle: "Skincare • Makeup • Grooming",
       description:
-        "Explore cosmetics, perfumes, face wash, creams, shampoos and grooming essentials.",
+         "Explore personal care, perfumes, face wash, creams, shampoos and grooming essentials.",
       images: [
         "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=500&auto=format&fit=crop",
         "https://images.unsplash.com/photo-1556228578-8c89e6adf883?q=80&w=500&auto=format&fit=crop",
@@ -877,7 +877,7 @@ export default function Home() {
                 to="/cosmetics"
                 className="inline-flex items-center justify-center border border-[#a9a79c] text-[#30362c] px-7 sm:px-9 py-3.5 text-xs sm:text-sm uppercase tracking-[0.14em] font-semibold hover:bg-[#30362c] hover:text-white hover:border-[#30362c] transition"
               >
-                Explore beauty
+                Explore personal care
               </Link>
             </div>
 
@@ -1266,18 +1266,17 @@ export default function Home() {
             </h3>
             <div className="space-y-3.5 text-[#d0d0c7] text-sm flex flex-col items-start">
               {[
-                ["Men", "/men"],
-                ["Women", "/women"],
-                ["Kids", "/kids"],
-                ["Cosmetics", "/cosmetics"],
-                ["Jewellery", "/jewellery"],
-                ["New Born", "/newborn"],
-                ["Brands", "/brands"],
-              ].map(([label, to]) => (
-                <Link key={to} to={to} className="hover:text-white hover:translate-x-1 transition">
-                  {label}
-                </Link>
-              ))}
+  ["Men", "/men"],
+  ["Women", "/women"],
+  ["Kids", "/kids"],
+  ["Personal Care", "/cosmetics"],
+  ["Jewellery", "/jewellery"],
+  ["Brands", "/brands"],
+].map(([label, to]) => (
+  <Link key={to} to={to} className="hover:text-white hover:translate-x-1 transition">
+    {label}
+  </Link>
+))}
             </div>
           </div>
 

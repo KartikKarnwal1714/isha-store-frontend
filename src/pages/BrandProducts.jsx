@@ -33,6 +33,10 @@ export default function BrandProducts() {
 
   const rowRefs = useRef([]);
 
+  // =====================================================
+  // POPUP MESSAGE
+  // =====================================================
+
   const showPopupMessage = (message) => {
     setPopup({
       show: true,
@@ -47,6 +51,10 @@ export default function BrandProducts() {
     }, 2000);
   };
 
+  // =====================================================
+  // PRODUCT IMAGE
+  // =====================================================
+
   const getProductImage = (product) => {
     return (
       product.colors?.[0]?.images?.[0] ||
@@ -57,6 +65,10 @@ export default function BrandProducts() {
     );
   };
 
+  // =====================================================
+  // DEFAULT COLOR AND SIZE
+  // =====================================================
+
   const getDefaultColor = (product) => {
     return product.colors?.[0] || null;
   };
@@ -64,6 +76,10 @@ export default function BrandProducts() {
   const getDefaultSize = (product) => {
     return product.colors?.[0]?.sizes?.[0] || null;
   };
+
+  // =====================================================
+  // PRODUCT PRICE
+  // =====================================================
 
   const getProductPrice = (product) => {
     return Number(
@@ -80,6 +96,10 @@ export default function BrandProducts() {
         0
     );
   };
+
+  // =====================================================
+  // ADD TO CART
+  // =====================================================
 
   const handleAddToCart = (product) => {
     const defaultColor = getDefaultColor(product);
@@ -115,6 +135,10 @@ export default function BrandProducts() {
     showPopupMessage("Added to Cart");
   };
 
+  // =====================================================
+  // WISHLIST
+  // =====================================================
+
   const toggleWishlist = (product) => {
     const exists = wishlistItems.find(
       (item) => item._id === product._id
@@ -144,10 +168,10 @@ export default function BrandProducts() {
     }
   };
 
-  /*
-    FETCH ALL PRODUCTS OF THE BRAND
-    Maximum 1000 products, requested in pages of 50.
-  */
+  // =====================================================
+  // FETCH ALL PRODUCTS OF THE BRAND
+  // Maximum 1000 products, requested in pages of 50.
+  // =====================================================
 
   const fetchBrandProducts = async () => {
     try {
@@ -205,9 +229,7 @@ export default function BrandProducts() {
 
       setProducts(allProducts.slice(0, maxProducts));
 
-      /*
-        FETCH BRAND INFORMATION
-      */
+      // FETCH BRAND INFORMATION
 
       const brandRes = await fetch(`${API_URL}/brands`);
 
@@ -229,14 +251,18 @@ export default function BrandProducts() {
     }
   };
 
+  // =====================================================
+  // LOAD BRAND PRODUCTS
+  // =====================================================
+
   useEffect(() => {
     fetchBrandProducts();
     rowRefs.current = [];
   }, [brandName]);
 
-  /*
-    DIVIDE PRODUCTS INTO GROUPS OF 15
-  */
+  // =====================================================
+  // DIVIDE PRODUCTS INTO GROUPS OF 15
+  // =====================================================
 
   const productRows = [];
 
@@ -244,9 +270,9 @@ export default function BrandProducts() {
     productRows.push(products.slice(i, i + 15));
   }
 
-  /*
-    SLIDE ROW LEFT
-  */
+  // =====================================================
+  // SLIDE ROW LEFT
+  // =====================================================
 
   const scrollRowLeft = (rowIndex) => {
     const row = rowRefs.current[rowIndex];
@@ -259,9 +285,9 @@ export default function BrandProducts() {
     }
   };
 
-  /*
-    SLIDE ROW RIGHT
-  */
+  // =====================================================
+  // SLIDE ROW RIGHT
+  // =====================================================
 
   const scrollRowRight = (rowIndex) => {
     const row = rowRefs.current[rowIndex];
@@ -274,10 +300,16 @@ export default function BrandProducts() {
     }
   };
 
+  // =====================================================
+  // UI
+  // =====================================================
+
   return (
     <div className="min-h-screen bg-[#faf9f6] text-[#30362c]">
 
-      {/* POPUP */}
+      {/* =================================================
+          POPUP MESSAGE
+      ================================================= */}
 
       {popup.show && (
         <div className="fixed inset-0 flex items-center justify-center z-[5000] pointer-events-none px-4">
@@ -289,11 +321,15 @@ export default function BrandProducts() {
         </div>
       )}
 
-      {/* NAVBAR */}
+      {/* =================================================
+          NAVBAR
+      ================================================= */}
 
       <Navbar variant="page" />
 
-      {/* BRAND BANNER */}
+      {/* =================================================
+          BRAND BANNER
+      ================================================= */}
 
       <section className="relative h-[340px] sm:h-[420px] overflow-hidden bg-[#30362c]">
 
@@ -307,7 +343,11 @@ export default function BrandProducts() {
           <div className="absolute inset-0 bg-gradient-to-br from-[#30362c] via-[#4c5341] to-[#777b67]" />
         )}
 
+        {/* DARK OVERLAY */}
+
         <div className="absolute inset-0 bg-[#20251e]/55" />
+
+        {/* BRAND CONTENT */}
 
         <div className="relative z-10 h-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 flex flex-col justify-center">
 
@@ -334,11 +374,15 @@ export default function BrandProducts() {
         </div>
       </section>
 
-      {/* PRODUCTS SECTION */}
+      {/* =================================================
+          PRODUCTS SECTION
+      ================================================= */}
 
       <section className="max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16">
 
-        {/* HEADING */}
+        {/* =================================================
+            COLLECTION HEADING
+        ================================================= */}
 
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5 mb-10">
 
@@ -371,21 +415,28 @@ export default function BrandProducts() {
 
         </div>
 
-        {/* LOADING */}
+        {/* =================================================
+            LOADING
+        ================================================= */}
 
         {loading ? (
           <div className="flex flex-col items-center justify-center py-24">
+
             <div className="w-10 h-10 border-4 border-[#e4e1da] border-t-[#5e6450] rounded-full animate-spin" />
 
             <p className="text-sm text-[#77766f] mt-5">
               Loading all products...
             </p>
+
           </div>
         ) : products.length === 0 ? (
 
-          /* NO PRODUCTS */
+          /* =================================================
+              NO PRODUCTS
+          ================================================= */
 
           <div className="bg-white border border-[#e4e1da] rounded-2xl p-10 sm:p-16 text-center">
+
             <h3 className="text-3xl font-serif">
               No Products Found
             </h3>
@@ -400,15 +451,19 @@ export default function BrandProducts() {
             >
               Explore Other Brands
             </Link>
+
           </div>
 
         ) : (
 
-          /* MULTIPLE PRODUCT ROWS */
+          /* =================================================
+              MULTIPLE PRODUCT ROWS
+          ================================================= */
 
           <div className="space-y-12">
 
             {productRows.map((rowProducts, rowIndex) => (
+
               <div
                 key={rowIndex}
                 className="relative group/row"
@@ -439,24 +494,28 @@ export default function BrandProducts() {
                     msOverflowStyle: "none",
                   }}
                 >
+
                   {rowProducts.map((product) => {
+
                     const isWishlisted = wishlistItems.find(
                       (item) => item._id === product._id
                     );
 
                     const price = getProductPrice(product);
+
                     const originalPrice =
                       getProductOriginalPrice(product);
 
                     return (
                       <div
                         key={product._id}
-                        className="flex-none w-[72%] xs:w-[48%] sm:w-[34%] lg:w-[24%] xl:w-[22%] max-w-[300px] bg-white border border-[#e9e6df] rounded-xl overflow-hidden hover:shadow-lg transition-all duration-500 group"
+                        className="flex-none w-[72%] xs:w-[48%] sm:w-[34%] lg:w-[24%] xl:w-[22%] max-w-[300px] bg-white border border-[#e9e6df] rounded-2xl overflow-hidden hover:shadow-lg transition-all duration-500 group"
                       >
 
-                        {/* IMAGE */}
+                        {/* PRODUCT IMAGE */}
 
                         <div className="relative overflow-hidden bg-[#f1efe9]">
+
                           <Link to={`/product/${product._id}`}>
                             <img
                               src={getProductImage(product)}
@@ -465,7 +524,7 @@ export default function BrandProducts() {
                             />
                           </Link>
 
-                          {/* WISHLIST */}
+                          {/* WISHLIST BUTTON */}
 
                           <button
                             type="button"
@@ -483,9 +542,10 @@ export default function BrandProducts() {
                           >
                             <FaHeart />
                           </button>
+
                         </div>
 
-                        {/* DETAILS */}
+                        {/* PRODUCT DETAILS */}
 
                         <div className="p-4 sm:p-5">
 
@@ -499,9 +559,10 @@ export default function BrandProducts() {
                             {product.brand || brandName}
                           </p>
 
-                          {/* PRICE */}
+                          {/* PRODUCT PRICE */}
 
                           <div className="flex flex-wrap items-center gap-2 mt-4">
+
                             <span className="text-lg font-semibold text-[#30362c]">
                               ₹{price}
                             </span>
@@ -511,9 +572,10 @@ export default function BrandProducts() {
                                 ₹{originalPrice}
                               </span>
                             )}
+
                           </div>
 
-                          {/* ADD TO CART */}
+                          {/* ADD TO CART BUTTON */}
 
                           <button
                             type="button"
@@ -527,6 +589,7 @@ export default function BrandProducts() {
                       </div>
                     );
                   })}
+
                 </div>
 
                 {/* RIGHT ARROW */}

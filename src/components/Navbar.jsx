@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   FaSearch,
@@ -11,18 +12,19 @@ import {
   FaBars,
   FaTimes,
   FaChevronRight,
-  FaChevronDown,
 } from "react-icons/fa";
+
 import ogyLogo from "../assets/ogy-logo.png";
 import { useCart } from "../CartContext";
 import { useWishlist } from "../WishlistContext";
 
-const NAV_CATEGORIES = ["men", "women", "kids", "brands"];
-
-const OTHER_CATEGORIES = [
-  { label: "Cosmetics", to: "/cosmetics" },
+const NAV_CATEGORIES = [
+  { label: "Men", to: "/men" },
+  { label: "Women", to: "/women" },
+  { label: "Kids", to: "/kids" },
+  { label: "Brands", to: "/brands" },
   { label: "Jewellery", to: "/jewellery" },
-  { label: "New Born", to: "/newborn" },
+  { label: "Personal Care", to: "/cosmetics" },
 ];
 
 export default function Navbar({ variant = "page" }) {
@@ -32,32 +34,6 @@ export default function Navbar({ variant = "page" }) {
 
   const [showSidebar, setShowSidebar] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
-  const [showOthers, setShowOthers] = useState(false);
-  const [showMobileOthers, setShowMobileOthers] = useState(false);
-
-  const othersRef = useRef(null);
-
-  useEffect(() => {
-    if (!showOthers) return undefined;
-
-    const handleOutsideClick = (event) => {
-      if (othersRef.current && !othersRef.current.contains(event.target)) {
-        setShowOthers(false);
-      }
-    };
-
-    const handleEscape = (event) => {
-      if (event.key === "Escape") setShowOthers(false);
-    };
-
-    document.addEventListener("mousedown", handleOutsideClick);
-    document.addEventListener("keydown", handleEscape);
-
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [showOthers]);
 
   const isLoggedIn = () => {
     return Boolean(
@@ -100,6 +76,7 @@ export default function Navbar({ variant = "page" }) {
 
   return (
     <>
+      {/* NAVBAR */}
       <nav
         className={
           variant === "home"
@@ -114,6 +91,7 @@ export default function Navbar({ variant = "page" }) {
               : "mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:h-20 sm:px-6"
           }
         >
+          {/* LEFT SIDE */}
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
@@ -155,6 +133,7 @@ export default function Navbar({ variant = "page" }) {
             )}
           </div>
 
+          {/* LOGO */}
           <Link
             to="/"
             aria-label="OGY Store home"
@@ -167,55 +146,22 @@ export default function Navbar({ variant = "page" }) {
             />
           </Link>
 
+          {/* DESKTOP NAVIGATION */}
           {variant === "home" && (
-            <div className="hidden items-center gap-1.5 lg:flex xl:gap-3">
+            <div className="hidden items-center gap-1 lg:flex xl:gap-2">
               {NAV_CATEGORIES.map((item) => (
                 <Link
-                  key={item}
-                  to={`/${item}`}
-                  className="rounded-full px-3 py-2 text-[11px] font-semibold tracking-[0.16em] text-[#30362c] uppercase transition-all duration-300 hover:bg-[#f1efe9] hover:text-[#5e6450] xl:px-3.5 xl:text-xs"
+                  key={item.to}
+                  to={item.to}
+                  className="whitespace-nowrap rounded-full px-2.5 py-2 text-[10px] font-semibold tracking-[0.12em] text-[#30362c] uppercase transition-all duration-300 hover:bg-[#f1efe9] hover:text-[#5e6450] xl:px-3 xl:text-xs xl:tracking-[0.14em]"
                 >
-                  {item}
+                  {item.label}
                 </Link>
               ))}
-
-              <div className="relative" ref={othersRef}>
-                <button
-                  type="button"
-                  onClick={() => setShowOthers((open) => !open)}
-                  aria-haspopup="true"
-                  aria-expanded={showOthers}
-                  className={`flex items-center gap-2 rounded-full px-3 py-2 text-[11px] font-semibold tracking-[0.16em] text-[#30362c] uppercase transition-all duration-300 hover:bg-[#f1efe9] hover:text-[#5e6450] xl:px-3.5 xl:text-xs ${
-                    showOthers ? "bg-[#f1efe9] text-[#5e6450]" : ""
-                  }`}
-                >
-                  Others
-                  <FaChevronDown
-                    size={10}
-                    className={`transition-transform duration-300 ${
-                      showOthers ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
-
-                {showOthers && (
-                  <div className="absolute left-1/2 top-full z-[1100] mt-3 w-52 -translate-x-1/2 overflow-hidden rounded-2xl border border-[#e4e1da] bg-[#faf9f6] py-2 shadow-[0_16px_40px_rgba(36,37,33,0.12)]">
-                    {OTHER_CATEGORIES.map((item) => (
-                      <Link
-                        key={item.to}
-                        to={item.to}
-                        onClick={() => setShowOthers(false)}
-                        className="block border-b border-[#e4e1da]/80 px-5 py-3 text-xs font-semibold tracking-[0.1em] text-[#30362c] uppercase last:border-b-0 hover:bg-[#f1efe9] hover:text-[#5e6450]"
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
             </div>
           )}
 
+          {/* RIGHT SIDE ICONS */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3 lg:gap-3.5">
             <button
               type="button"
@@ -232,8 +178,11 @@ export default function Navbar({ variant = "page" }) {
               className={`${iconButtonClasses} hidden sm:flex`}
             >
               <FaHeart size={14} />
+
               {wishlistItems.length > 0 && (
-                <span className={badgeClasses}>{wishlistItems.length}</span>
+                <span className={badgeClasses}>
+                  {wishlistItems.length}
+                </span>
               )}
             </Link>
 
@@ -252,14 +201,18 @@ export default function Navbar({ variant = "page" }) {
               className={iconButtonClasses}
             >
               <FaShoppingCart size={14} />
+
               {cartItems.length > 0 && (
-                <span className={badgeClasses}>{cartItems.length}</span>
+                <span className={badgeClasses}>
+                  {cartItems.length}
+                </span>
               )}
             </Link>
           </div>
         </div>
       </nav>
 
+      {/* MOBILE MENU */}
       {showMobileMenu && (
         <>
           <button
@@ -270,6 +223,7 @@ export default function Navbar({ variant = "page" }) {
           />
 
           <aside className="fixed left-0 top-0 z-[3000] h-full w-[84%] max-w-[340px] overflow-y-auto border-r border-[#e4e1da] bg-[#faf9f6] p-6 shadow-[12px_0_40px_rgba(36,37,33,0.14)] lg:hidden">
+            {/* MOBILE HEADER */}
             <div className="mb-8 flex items-center justify-between">
               <Link
                 to="/"
@@ -293,6 +247,7 @@ export default function Navbar({ variant = "page" }) {
               </button>
             </div>
 
+            {/* MOBILE CATEGORIES */}
             <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a66b4f]">
               Shop by category
             </p>
@@ -300,45 +255,22 @@ export default function Navbar({ variant = "page" }) {
             <div className="mb-8 flex flex-col">
               {NAV_CATEGORIES.map((item) => (
                 <Link
-                  key={item}
-                  to={`/${item}`}
+                  key={item.to}
+                  to={item.to}
                   onClick={closeMobileMenu}
                   className="flex items-center justify-between border-b border-[#e4e1da] py-3.5 text-xs font-semibold tracking-[0.12em] text-[#30362c] uppercase transition hover:pl-1 hover:text-[#5e6450]"
                 >
-                  {item}
-                  <FaChevronRight size={11} className="text-[#a6a397]" />
+                  {item.label}
+
+                  <FaChevronRight
+                    size={11}
+                    className="text-[#a6a397]"
+                  />
                 </Link>
               ))}
-
-              <button
-                type="button"
-                onClick={() => setShowMobileOthers((open) => !open)}
-                aria-expanded={showMobileOthers}
-                className="flex items-center justify-between border-b border-[#e4e1da] py-3.5 text-left text-xs font-semibold tracking-[0.12em] text-[#30362c] uppercase transition hover:text-[#5e6450]"
-              >
-                Others
-                <FaChevronDown
-                  size={11}
-                  className={`text-[#a6a397] transition-transform duration-300 ${
-                    showMobileOthers ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              {showMobileOthers &&
-                OTHER_CATEGORIES.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    onClick={closeMobileMenu}
-                    className="flex items-center justify-between border-b border-[#e4e1da] bg-[#f1efe9]/60 py-3.5 pl-5 text-xs font-medium tracking-[0.1em] text-[#5e6450] uppercase transition hover:text-[#30362c]"
-                  >
-                    {item.label}
-                    <FaChevronRight size={11} className="text-[#a6a397]" />
-                  </Link>
-                ))}
             </div>
 
+            {/* MOBILE ACCOUNT */}
             <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a66b4f]">
               Your account
             </p>
@@ -349,7 +281,8 @@ export default function Navbar({ variant = "page" }) {
                 onClick={handleProfileClick}
                 className={mobileAccountLinkClasses}
               >
-                <FaUser size={14} /> My Account
+                <FaUser size={14} />
+                My Account
               </button>
 
               <Link
@@ -357,7 +290,9 @@ export default function Navbar({ variant = "page" }) {
                 onClick={closeMobileMenu}
                 className={mobileAccountLinkClasses}
               >
-                <FaHeart size={14} /> Wishlist
+                <FaHeart size={14} />
+                Wishlist
+
                 {wishlistItems.length > 0 && (
                   <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#a66b4f] px-1.5 text-[10px] font-semibold text-white">
                     {wishlistItems.length}
@@ -370,7 +305,9 @@ export default function Navbar({ variant = "page" }) {
                 onClick={closeMobileMenu}
                 className={mobileAccountLinkClasses}
               >
-                <FaShoppingCart size={14} /> Cart
+                <FaShoppingCart size={14} />
+                Cart
+
                 {cartItems.length > 0 && (
                   <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-[#a66b4f] px-1.5 text-[10px] font-semibold text-white">
                     {cartItems.length}
@@ -390,6 +327,7 @@ export default function Navbar({ variant = "page" }) {
         </>
       )}
 
+      {/* ACCOUNT SIDEBAR */}
       {showSidebar && (
         <>
           <button
@@ -405,6 +343,7 @@ export default function Navbar({ variant = "page" }) {
                 <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a66b4f]">
                   Welcome
                 </p>
+
                 <h2 className="font-serif text-2xl font-normal text-[#30362c]">
                   My Account
                 </h2>
