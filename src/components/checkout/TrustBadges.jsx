@@ -1,3 +1,4 @@
+
 import {
   FaShieldAlt,
   FaUndo,
@@ -7,68 +8,72 @@ import {
 
 const badges = [
   {
-    icon: <FaShieldAlt className="text-3xl text-green-600" />,
+    icon: <FaShieldAlt />,
     title: "100% Secure Payment",
-    description: "Your payment is protected with bank-level encryption.",
+    description:
+      "Your payment is protected with bank-level encryption.",
   },
   {
-    icon: <FaTruck className="text-3xl text-blue-600" />,
+    icon: <FaTruck />,
     title: "Fast Delivery",
-    description: "Orders are dispatched within 24 hours.",
+    description:
+      "Orders are dispatched within 24 hours.",
   },
   {
-    icon: <FaUndo className="text-3xl text-orange-500" />,
+    icon: <FaUndo />,
     title: "Easy Returns",
-    description: "Return eligible products within 10 days.",
+    description:
+      "Return eligible products within 10 days.",
   },
   {
-    icon: <FaMoneyBillWave className="text-3xl text-purple-600" />,
+    icon: <FaMoneyBillWave />,
     title: "Cash on Delivery",
-    description: "Pay after receiving your order.",
+    description:
+      "Pay after receiving your order.",
   },
 ];
 
 export default function TrustBadges() {
   return (
-    <div className="bg-white rounded-3xl shadow-sm border border-gray-200 p-6">
+    <div className="rounded-3xl border border-[#e4e1da] bg-white p-5 shadow-sm sm:p-7">
+      {/* Section heading */}
+      <div className="mb-6">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#a66b4f]">
+          Shop with confidence
+        </p>
 
-      <h2 className="text-2xl font-bold mb-6">
-        Why Shop With Us?
-      </h2>
+        <h2 className="font-serif text-2xl text-[#30362c] sm:text-3xl">
+          Why Shop With Us?
+        </h2>
 
-      <div className="grid md:grid-cols-2 gap-5">
-
-        {badges.map((item, index) => (
-
-          <div
-            key={index}
-            className="flex gap-4 p-5 rounded-2xl border hover:shadow-lg transition duration-300"
-          >
-
-            <div>{item.icon}</div>
-
-            <div>
-
-              <h3 className="font-bold text-lg">
-
-                {item.title}
-
-              </h3>
-
-              <p className="text-gray-500 text-sm mt-2">
-
-                {item.description}
-
-              </p>
-
-            </div>
-
-          </div>
-
-        ))}
-
+        <p className="mt-2 text-sm text-[#77766f]">
+          A thoughtful shopping experience, from checkout to delivery.
+        </p>
       </div>
 
+      {/* Trust features */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {badges.map((item, index) => (
+          <div
+            key={index}
+            className="group flex gap-4 rounded-2xl border border-[#e4e1da] bg-[#faf9f6] p-4 transition-all duration-300 hover:border-[#5e6450] hover:bg-[#f1efe9] sm:p-5"
+          >
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#e9e9df] text-xl text-[#5e6450] transition-colors duration-300 group-hover:bg-[#30362c] group-hover:text-white">
+              {item.icon}
+            </div>
+
+            <div>
+              <h3 className="text-base font-semibold text-[#30362c]">
+                {item.title}
+              </h3>
+
+              <p className="mt-2 text-sm leading-relaxed text-[#77766f]">
+                {item.description}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

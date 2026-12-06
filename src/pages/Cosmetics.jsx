@@ -1,8 +1,7 @@
+
 import { useEffect, useState } from "react";
-
 import { Link } from "react-router-dom";
-
-import { FaSearch } from "react-icons/fa";
+import { FaSearch, FaArrowRight } from "react-icons/fa";
 
 import Navbar from "../components/Navbar";
 import { getFrontendSubcategories } from "../api/subcategoryAPI";
@@ -77,8 +76,7 @@ export default function Cosmetics() {
           ]);
 
         const prepareCategories = (response) => {
-          const data =
-            response.data?.subcategories || [];
+          const data = response.data?.subcategories || [];
 
           return data.map((subcategory) => ({
             ...subcategory,
@@ -120,145 +118,195 @@ export default function Cosmetics() {
       ? categories.men
       : categories.kids;
 
-  const filteredCategories = selectedCategories.filter(
-    (category) =>
-      category.name
-        .toLowerCase()
-        .includes(search.toLowerCase())
+  const filteredCategories = selectedCategories.filter((category) =>
+    category.name.toLowerCase().includes(search.toLowerCase())
   );
 
+  const pageTitle =
+    activeTab === "women"
+      ? "Women's Cosmetics"
+      : activeTab === "men"
+      ? "Men's Cosmetics"
+      : "Kids Care";
+
+  const tabs = [
+    { id: "women", label: "Women's Cosmetics" },
+    { id: "men", label: "Men's Cosmetics" },
+    { id: "kids", label: "Kids Care" },
+  ];
+
   return (
-    <div className="bg-[#fff7ed] min-h-screen">
+    <div className="min-h-screen bg-[#faf9f6]">
       <Navbar variant="page" />
 
-      <div className="max-w-7xl mx-auto px-6 pt-10">
-        <div className="relative rounded-[40px] overflow-hidden h-[500px] shadow-xl">
+      {/* Hero */}
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-7 sm:pt-10">
+        <div className="relative h-[300px] sm:h-[400px] lg:h-[470px] overflow-hidden rounded-2xl sm:rounded-3xl">
           <img
             src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1400&auto=format&fit=crop"
-            alt="Cosmetics"
-            className="w-full h-full object-cover"
+            alt="Cosmetics collection"
+            className="absolute inset-0 w-full h-full object-cover"
           />
 
-          <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-            <h1 className="text-white text-6xl md:text-8xl font-black tracking-[12px]">
-              COSMETICS
+          <div className="absolute inset-0 bg-[#25291f]/45" />
+
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-5">
+            <span className="text-[#e1c5ad] text-[10px] sm:text-xs uppercase tracking-[0.35em] font-semibold mb-5">
+              Everyday Beauty & Care
+            </span>
+
+            <h1 className="font-serif text-white text-4xl sm:text-6xl lg:text-8xl tracking-wide">
+              PERSONAL CARE
             </h1>
+
+            <p className="text-white/80 text-xs sm:text-sm mt-5 max-w-md leading-relaxed">
+              Discover your essentials, from everyday skincare to personal care favourites.
+            </p>
+
+            <div className="w-14 h-px bg-[#d5b49a] mt-7" />
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="max-w-7xl mx-auto px-6 mt-10">
-        <div className="bg-white rounded-full border-orange-200 flex items-center px-6 py-4 shadow border">
-          <FaSearch className="text-gray-500" />
+      {/* Category Navigation */}
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16">
+        <div className="text-center mb-7">
+          <p className="text-[#a66b4f] text-[10px] uppercase tracking-[0.25em] font-semibold mb-2">
+            Explore the collection
+          </p>
+
+          <h2 className="font-serif text-3xl sm:text-4xl text-[#30362c]">
+            Find Your Essentials
+          </h2>
+        </div>
+
+        {/* Search */}
+
+        <div className="max-w-2xl mx-auto relative">
+          <FaSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-[#8a887f]" />
 
           <input
             id="searchInput"
             type="text"
-            placeholder="Search Categories..."
+            placeholder="Search categories..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-transparent px-4 outline-none"
+            className="w-full bg-white border border-[#e4e1da] rounded-full pl-12 pr-5 py-4 text-sm text-[#30362c] placeholder:text-[#aaa79e] outline-none focus:border-[#5e6450] transition"
           />
         </div>
-      </div>
 
-      <div className="max-w-7xl mx-auto px-6 mt-8">
-        <div className="grid grid-cols-3 gap-2 sm:gap-5">
-          <button
-            onClick={() => {
-              setActiveTab("women");
-              setSearch("");
-            }}
-            className={`py-2 sm:py-4 px-1 rounded-xl sm:rounded-2xl text-[11px] sm:text-base font-bold transition ${
-              activeTab === "women"
-                ? "bg-[#7c3aed] text-white"
-                : "bg-white text-[#1f2937] border hover:bg-[#fff7ed]"
-            }`}
-          >
-            Women's Cosmetics
-          </button>
+        {/* Tabs */}
 
-          <button
-            onClick={() => {
-              setActiveTab("men");
-              setSearch("");
-            }}
-            className={`py-2 sm:py-4 px-1 rounded-xl sm:rounded-2xl text-[11px] sm:text-base font-bold transition ${
-              activeTab === "men"
-                ? "bg-[#7c3aed] text-white"
-                : "bg-white text-[#1f2937] border hover:bg-[#fff7ed]"
-            }`}
-          >
-            Men's Cosmetics
-          </button>
+        <div className="flex justify-center mt-8">
+          <div className="grid grid-cols-3 w-full max-w-2xl border-b border-[#e4e1da]">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  setSearch("");
+                }}
+                className={`relative px-2 py-4 text-[10px] sm:text-sm font-semibold transition ${
+                  activeTab === tab.id
+                    ? "text-[#30362c]"
+                    : "text-[#8a887f] hover:text-[#5e6450]"
+                }`}
+              >
+                {tab.label}
 
-          <button
-            onClick={() => {
-              setActiveTab("kids");
-              setSearch("");
-            }}
-            className={`py-2 sm:py-4 px-1 rounded-xl sm:rounded-2xl text-[11px] sm:text-base font-bold transition ${
-              activeTab === "kids"
-                ? "bg-[#7c3aed] text-white"
-                : "bg-white text-[#1f2937] border hover:bg-[#fff7ed]"
-            }`}
-          >
-            Kids Care
-          </button>
+                {activeTab === tab.id && (
+                  <span className="absolute bottom-0 left-0 w-full h-[2px] bg-[#5e6450]" />
+                )}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div className="max-w-7xl mx-auto px-6 py-14">
-        <h1 className="text-2xl sm:text-4xl font-black text-center mb-6 sm:mb-10">
-          {activeTab === "women"
-            ? "Women's Cosmetics"
-            : activeTab === "men"
-            ? "Men's Cosmetics"
-            : "Kids Care"}
-        </h1>
+      {/* Categories */}
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-8">
+          <div>
+            <p className="text-[#a66b4f] text-[10px] uppercase tracking-[0.22em] font-semibold mb-2">
+              OGY Store Collection
+            </p>
+
+            <h2 className="font-serif text-3xl sm:text-4xl text-[#30362c]">
+              {pageTitle}
+            </h2>
+          </div>
+
+          {!loading && (
+            <p className="text-xs text-[#8a887f]">
+              {filteredCategories.length} categories
+            </p>
+          )}
+        </div>
 
         {loading ? (
-          <div className="text-center py-10">
-            <p className="text-lg font-semibold">
+          <div className="py-20 text-center">
+            <div className="w-9 h-9 border-2 border-[#e4e1da] border-t-[#5e6450] rounded-full animate-spin mx-auto mb-4" />
+
+            <p className="text-sm text-[#77766f]">
               Loading categories...
             </p>
           </div>
         ) : filteredCategories.length === 0 ? (
-          <h2 className="text-center text-3xl font-bold">
-            No Categories Found
-          </h2>
+          <div className="py-20 text-center bg-white border border-[#e4e1da] rounded-2xl">
+            <h3 className="font-serif text-2xl text-[#30362c]">
+              No Categories Found
+            </h3>
+
+            <p className="text-sm text-[#8a887f] mt-2">
+              Try searching with a different category name.
+            </p>
+          </div>
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-7">
             {filteredCategories.map((category) => (
-              <div
+              <article
                 key={category._id}
-                className="bg-white rounded-2xl sm:rounded-[35px] border border-orange-100 overflow-hidden shadow-sm hover:shadow-xl transition group"
+                className="group bg-white border border-[#e4e1da] rounded-xl sm:rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
               >
-                <img
-                  src={category.image}
-                  alt={category.name}
-                  className="h-[130px] sm:h-[280px] w-full object-cover group-hover:scale-105 transition duration-500"
-                />
+                <Link
+                  to={`/cosmetics/products/${activeTab}/${encodeURIComponent(
+                    category.name
+                  )}`}
+                  className="block"
+                >
+                  <div className="relative overflow-hidden aspect-[4/4.5] bg-[#f1efe9]">
+                    <img
+                      src={category.image}
+                      alt={category.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
 
-                <div className="p-2.5 sm:p-6 text-center">
-                  <h2 className="text-xs sm:text-2xl font-bold mb-2 sm:mb-5 line-clamp-2">
-                    {category.name}
-                  </h2>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent opacity-70" />
+                  </div>
 
-                  <Link
-                    to={`/cosmetics/products/${activeTab}/${encodeURIComponent(
-                      category.name
-                    )}`}
-                    className="block w-full bg-[#7c3aed] text-white text-[10px] sm:text-base py-1.5 sm:py-3 rounded-lg sm:rounded-2xl hover:bg-[#1e1b4b] transition"
-                  >
-                    View Products
-                  </Link>
-                </div>
-              </div>
+                  <div className="p-3 sm:p-5">
+                    <h3 className="font-serif text-base sm:text-xl text-[#30362c] line-clamp-2 min-h-[42px] sm:min-h-[56px]">
+                      {category.name}
+                    </h3>
+
+                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#e4e1da]">
+                      <span className="text-[9px] sm:text-xs uppercase tracking-wider font-semibold text-[#5e6450]">
+                        View Products
+                      </span>
+
+                      <FaArrowRight className="text-xs text-[#a66b4f] transition-transform duration-300 group-hover:translate-x-1" />
+                    </div>
+                  </div>
+                </Link>
+              </article>
             ))}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

@@ -1,4 +1,6 @@
+
 import { useEffect, useMemo, useState } from "react";
+
 import {
   FaCheckCircle,
   FaRegStar,
@@ -39,7 +41,6 @@ function Stars({
     Math.min(5, Number(value) || 0)
   );
 
-  // Interactive stars for writing a review
   if (typeof onChange === "function") {
     return (
       <div
@@ -53,8 +54,8 @@ function Stars({
             onClick={() => onChange(star)}
             className={`transition duration-200 hover:scale-125 ${
               star <= normalizedValue
-                ? "text-yellow-500"
-                : "text-gray-300 hover:text-yellow-400"
+                ? "text-[#b58b52]"
+                : "text-[#d8d5cc] hover:text-[#b58b52]"
             }`}
             aria-label={`Give ${star} star${
               star === 1 ? "" : "s"
@@ -71,7 +72,6 @@ function Stars({
     );
   }
 
-  // Static stars for rating summary and customer reviews
   return (
     <div
       className="flex items-center gap-1"
@@ -82,8 +82,8 @@ function Stars({
           key={star}
           className={
             star <= Math.round(normalizedValue)
-              ? "text-yellow-500"
-              : "text-gray-300"
+              ? "text-[#b58b52]"
+              : "text-[#d8d5cc]"
           }
         >
           {star <= Math.round(normalizedValue) ? (
@@ -127,18 +127,12 @@ export default function ReviewSection({
   const [title, setTitle] = useState("");
   const [comment, setComment] = useState("");
 
-  const [loading, setLoading] =
-    useState(true);
-
-  const [submitting, setSubmitting] =
-    useState(false);
-
-  const [helpfulBusyId, setHelpfulBusyId] =
-    useState("");
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [helpfulBusyId, setHelpfulBusyId] = useState("");
 
   const [error, setError] = useState("");
-  const [success, setSuccess] =
-    useState("");
+  const [success, setSuccess] = useState("");
 
   // ======================================================
   // LOAD REVIEWS
@@ -165,18 +159,15 @@ export default function ReviewSection({
 
       setSummary({
         averageRating: Number(
-          response.data?.summary?.averageRating ||
-            0
+          response.data?.summary?.averageRating || 0
         ),
 
         totalReviews: Number(
-          response.data?.summary?.totalReviews ||
-            0
+          response.data?.summary?.totalReviews || 0
         ),
 
         ratingDistribution:
-          response.data?.summary
-            ?.ratingDistribution || {
+          response.data?.summary?.ratingDistribution || {
             1: 0,
             2: 0,
             3: 0,
@@ -232,9 +223,7 @@ export default function ReviewSection({
     }
 
     if (!comment.trim()) {
-      setError(
-        "Please write your experience."
-      );
+      setError("Please write your experience.");
       return;
     }
 
@@ -255,8 +244,7 @@ export default function ReviewSection({
           userId: customer._id,
 
           userName:
-            customer.name?.trim() ||
-            "Customer",
+            customer.name?.trim() || "Customer",
 
           rating,
           title: title.trim(),
@@ -293,10 +281,7 @@ export default function ReviewSection({
   // HELPFUL / NOT HELPFUL
   // ======================================================
 
-  const markHelpful = async (
-    reviewId,
-    type
-  ) => {
+  const markHelpful = async (reviewId, type) => {
     setError("");
     setSuccess("");
 
@@ -308,9 +293,7 @@ export default function ReviewSection({
     }
 
     try {
-      setHelpfulBusyId(
-        `${reviewId}-${type}`
-      );
+      setHelpfulBusyId(`${reviewId}-${type}`);
 
       const response = await api.post(
         `/reviews/${reviewId}/helpful`,
@@ -328,16 +311,12 @@ export default function ReviewSection({
 
                 likes: Array.from({
                   length:
-                    Number(
-                      response.data?.likes
-                    ) || 0,
+                    Number(response.data?.likes) || 0,
                 }),
 
                 dislikes: Array.from({
                   length:
-                    Number(
-                      response.data?.dislikes
-                    ) || 0,
+                    Number(response.data?.dislikes) || 0,
                 }),
               }
             : review
@@ -367,141 +346,135 @@ export default function ReviewSection({
   };
 
   return (
-    <section className="bg-[#f7f7f7] border-t">
-      <div className="max-w-7xl mx-auto px-6 py-16">
-        {/* Heading */}
+    <section className="border-t border-[#e4e1da] bg-[#faf9f6]">
+      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-6 md:py-20">
 
+        {/* Heading */}
         <div className="mb-10">
-          <p className="text-sm uppercase tracking-[4px] font-bold text-yellow-600">
-            Ratings and feedback
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#a66b4f]">
+            Ratings & Experiences
           </p>
 
-          <h2 className="text-3xl md:text-4xl font-black mt-2">
+          <h2 className="mt-3 font-serif text-3xl text-[#30362c] sm:text-4xl md:text-5xl">
             Customer Reviews
           </h2>
 
-          <p className="text-gray-500 mt-3 max-w-2xl">
-            See what customers think about
-            this product and share your own
-            experience.
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#77766f]">
+            Every experience matters. Discover what customers
+            think about this product and share your own story.
           </p>
         </div>
 
         {/* Messages */}
-
         {error && (
-          <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-5 py-4 rounded-2xl">
+          <div className="mb-6 rounded-2xl border border-[#e8c9bd] bg-[#fbf0eb] px-5 py-4 text-sm text-[#995b45]">
             {error}
           </div>
         )}
 
         {success && (
-          <div className="mb-6 bg-green-50 border border-green-200 text-green-700 px-5 py-4 rounded-2xl">
+          <div className="mb-6 rounded-2xl border border-[#dfe2d5] bg-[#f1f2eb] px-5 py-4 text-sm text-[#5e6450]">
             {success}
           </div>
         )}
 
-        {/* Summary and form */}
+        {/* Summary and Review Form */}
+        <div className="grid gap-6 lg:grid-cols-5">
 
-        <div className="grid lg:grid-cols-5 gap-8">
-          {/* Rating summary */}
+          {/* Rating Summary */}
+          <div className="rounded-3xl border border-[#e4e1da] bg-white p-6 shadow-sm sm:p-8 lg:col-span-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#a66b4f]">
+              Product Rating
+            </p>
 
-          <div className="lg:col-span-2 bg-white rounded-[30px] p-7 md:p-9 border shadow-sm">
-            <h3 className="text-xl font-black">
+            <h3 className="mt-3 font-serif text-2xl text-[#30362c]">
               Overall Rating
             </h3>
 
-            <div className="flex flex-wrap items-end gap-5 mt-6">
-              <div className="text-6xl font-black leading-none">
+            <div className="mt-7 flex flex-wrap items-end gap-5">
+              <div className="font-serif text-6xl leading-none text-[#30362c]">
                 {Number(
                   summary.averageRating || 0
                 ).toFixed(1)}
               </div>
 
-              <div>
+              <div className="pb-1">
                 <Stars
-                  value={
-                    summary.averageRating || 0
-                  }
-                  size={26}
+                  value={summary.averageRating || 0}
+                  size={23}
                 />
 
-                <p className="text-gray-500 mt-2">
-                  Based on{" "}
-                  {summary.totalReviews || 0}{" "}
+                <p className="mt-2 text-sm text-[#77766f]">
+                  Based on {summary.totalReviews || 0}{" "}
                   review
-                  {summary.totalReviews === 1
-                    ? ""
-                    : "s"}
+                  {summary.totalReviews === 1 ? "" : "s"}
                 </p>
               </div>
             </div>
 
+            {/* Rating Distribution */}
             <div className="mt-9 space-y-4">
-              {[5, 4, 3, 2, 1].map(
-                (star) => {
-                  const count = Number(
-                    summary
-                      .ratingDistribution?.[
-                      star
-                    ] || 0
-                  );
+              {[5, 4, 3, 2, 1].map((star) => {
+                const count = Number(
+                  summary.ratingDistribution?.[star] || 0
+                );
 
-                  const percentage =
-                    summary.totalReviews > 0
-                      ? Math.round(
-                          (count /
-                            summary.totalReviews) *
-                            100
-                        )
-                      : 0;
+                const percentage =
+                  summary.totalReviews > 0
+                    ? Math.round(
+                        (count / summary.totalReviews) * 100
+                      )
+                    : 0;
 
-                  return (
-                    <div
-                      key={star}
-                      className="grid grid-cols-[45px_1fr_45px] items-center gap-3"
-                    >
-                      <span className="font-bold flex items-center gap-1">
-                        {star}
-                        <FaStar className="text-yellow-500 text-sm" />
-                      </span>
+                return (
+                  <div
+                    key={star}
+                    className="grid grid-cols-[45px_1fr_35px] items-center gap-3"
+                  >
+                    <span className="flex items-center gap-1 text-sm font-semibold text-[#30362c]">
+                      {star}
+                      <FaStar className="text-xs text-[#b58b52]" />
+                    </span>
 
-                      <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-yellow-500 rounded-full transition-all duration-500"
-                          style={{
-                            width: `${percentage}%`,
-                          }}
-                        />
-                      </div>
-
-                      <span className="text-right text-gray-600">
-                        {count}
-                      </span>
+                    <div className="h-2.5 overflow-hidden rounded-full bg-[#eeeae2]">
+                      <div
+                        className="h-full rounded-full bg-[#b58b52] transition-all duration-500"
+                        style={{
+                          width: `${percentage}%`,
+                        }}
+                      />
                     </div>
-                  );
-                }
-              )}
+
+                    <span className="text-right text-sm text-[#77766f]">
+                      {count}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          {/* Review form */}
-
+          {/* Review Form */}
           <form
             onSubmit={submitReview}
-            className="lg:col-span-3 bg-white rounded-[30px] p-7 md:p-9 border shadow-sm"
+            className="rounded-3xl border border-[#e4e1da] bg-white p-6 shadow-sm sm:p-8 lg:col-span-3"
           >
-            <h3 className="text-2xl font-black">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#a66b4f]">
+              Share your experience
+            </p>
+
+            <h3 className="mt-3 font-serif text-2xl text-[#30362c] sm:text-3xl">
               Write a Review
             </h3>
 
-            <p className="text-gray-500 mt-2">
-              Tell other customers about your
-              experience with this product.
+            <p className="mt-2 text-sm leading-6 text-[#77766f]">
+              Tell other customers what you think about
+              this product.
             </p>
 
+            {/* Rating */}
             <div className="mt-7">
-              <label className="block font-bold mb-3">
+              <label className="mb-3 block text-sm font-semibold text-[#30362c]">
                 Your Rating
               </label>
 
@@ -509,24 +482,24 @@ export default function ReviewSection({
                 <Stars
                   value={rating}
                   onChange={setRating}
-                  size={32}
+                  size={29}
                 />
 
-                <span className="text-sm font-bold text-yellow-700 bg-yellow-50 px-3 py-2 rounded-full">
+                <span className="rounded-full bg-[#f5f0e7] px-3 py-2 text-xs font-semibold text-[#927044]">
                   {ratingLabel[rating]}
                 </span>
               </div>
             </div>
 
+            {/* Review Title */}
             <div className="mt-6">
               <label
                 htmlFor="review-title"
-                className="block font-bold mb-2"
+                className="mb-2 block text-sm font-semibold text-[#30362c]"
               >
-                Review title
-                <span className="text-gray-400 font-normal">
-                  {" "}
-                  (optional)
+                Review Title
+                <span className="font-normal text-[#99968c]">
+                  {" "} (optional)
                 </span>
               </label>
 
@@ -539,20 +512,21 @@ export default function ReviewSection({
                   setTitle(event.target.value)
                 }
                 placeholder="For example: Excellent quality"
-                className="w-full border border-gray-300 rounded-2xl px-5 py-4 outline-none focus:border-black transition"
+                className="w-full rounded-xl border border-[#e4e1da] bg-[#faf9f6] px-5 py-4 text-sm text-[#30362c] outline-none transition focus:border-[#5e6450]"
               />
 
-              <p className="text-xs text-gray-400 text-right mt-1">
+              <p className="mt-1 text-right text-xs text-[#99968c]">
                 {title.length}/120
               </p>
             </div>
 
+            {/* Review Comment */}
             <div className="mt-4">
               <label
                 htmlFor="review-comment"
-                className="block font-bold mb-2"
+                className="mb-2 block text-sm font-semibold text-[#30362c]"
               >
-                Your experience
+                Your Experience
               </label>
 
               <textarea
@@ -560,32 +534,29 @@ export default function ReviewSection({
                 value={comment}
                 maxLength={2000}
                 onChange={(event) =>
-                  setComment(
-                    event.target.value
-                  )
+                  setComment(event.target.value)
                 }
                 placeholder="What did you like or dislike about this product?"
                 required
                 rows={6}
-                className="w-full border border-gray-300 rounded-2xl px-5 py-4 outline-none focus:border-black transition resize-none"
+                className="w-full resize-none rounded-xl border border-[#e4e1da] bg-[#faf9f6] px-5 py-4 text-sm leading-6 text-[#30362c] outline-none transition focus:border-[#5e6450]"
               />
 
-              <p className="text-xs text-gray-400 text-right mt-1">
+              <p className="mt-1 text-right text-xs text-[#99968c]">
                 {comment.length}/2000
               </p>
             </div>
 
             {!customer?._id && (
-              <p className="mt-4 text-sm text-orange-700 bg-orange-50 border border-orange-200 rounded-xl px-4 py-3">
-                You must log in before submitting
-                a review.
+              <p className="mt-4 rounded-xl border border-[#ead8c6] bg-[#faf6ef] px-4 py-3 text-sm text-[#a66b4f]">
+                Please log in before submitting a review.
               </p>
             )}
 
             <button
               type="submit"
               disabled={submitting}
-              className="mt-6 bg-black text-white px-8 py-4 rounded-2xl font-bold hover:bg-gray-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="mt-6 w-full rounded-xl bg-[#30362c] px-8 py-4 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#5e6450] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               {submitting
                 ? "Submitting Review..."
@@ -594,72 +565,69 @@ export default function ReviewSection({
           </form>
         </div>
 
-        {/* Review list */}
+        {/* Customer Feedback */}
+        <div className="mt-16">
+          <div className="mb-7">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#a66b4f]">
+              What customers say
+            </p>
 
-        <div className="mt-14">
-          <div className="flex items-center justify-between gap-4 mb-7">
-            <div>
-              <h3 className="text-2xl font-black">
-                Customer Feedback
-              </h3>
+            <h3 className="mt-3 font-serif text-2xl text-[#30362c] sm:text-3xl">
+              Customer Feedback
+            </h3>
 
-              <p className="text-gray-500 mt-1">
-                {summary.totalReviews || 0}{" "}
-                published review
-                {summary.totalReviews === 1
-                  ? ""
-                  : "s"}
-              </p>
-            </div>
+            <p className="mt-2 text-sm text-[#77766f]">
+              {summary.totalReviews || 0} published review
+              {summary.totalReviews === 1 ? "" : "s"}
+            </p>
           </div>
 
           {loading ? (
-            <div className="bg-white rounded-3xl border p-14 text-center">
-              <div className="w-12 h-12 border-4 border-gray-200 border-t-black rounded-full animate-spin mx-auto" />
+            <div className="rounded-3xl border border-[#e4e1da] bg-white p-14 text-center">
+              <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-[#e4e1da] border-t-[#30362c]" />
 
-              <p className="mt-4 text-gray-500 font-semibold">
+              <p className="mt-4 text-sm font-medium text-[#77766f]">
                 Loading reviews...
               </p>
             </div>
           ) : reviews.length === 0 ? (
-            <div className="bg-white rounded-3xl border p-12 text-center shadow-sm">
-              <FaRegStar className="text-6xl text-gray-300 mx-auto" />
+            <div className="rounded-3xl border border-[#e4e1da] bg-white p-12 text-center shadow-sm">
+              <FaRegStar className="mx-auto text-5xl text-[#d8d5cc]" />
 
-              <h4 className="text-2xl font-black mt-5">
+              <h4 className="mt-5 font-serif text-2xl text-[#30362c]">
                 No Reviews Yet
               </h4>
 
-              <p className="text-gray-500 mt-2">
-                Be the first customer to review
-                this product.
+              <p className="mt-2 text-sm text-[#77766f]">
+                Be the first customer to review this product.
               </p>
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid gap-5 md:grid-cols-2">
               {reviews.map((review) => (
                 <article
                   key={review._id}
-                  className="bg-white rounded-[28px] p-7 border shadow-sm hover:shadow-md transition"
+                  className="rounded-3xl border border-[#e4e1da] bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:p-7"
                 >
+                  {/* Customer Information */}
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-start gap-3">
-                      <FaUserCircle className="text-4xl text-gray-300 shrink-0" />
+                      <FaUserCircle className="shrink-0 text-4xl text-[#c8c7bb]" />
 
                       <div>
-                        <h4 className="font-black text-lg">
-                          {review.userName ||
-                            "Customer"}
+                        <h4 className="font-semibold text-[#30362c]">
+                          {review.userName || "Customer"}
                         </h4>
 
-                        <div className="mt-1">
+                        <div className="mt-2">
                           <Stars
                             value={review.rating}
-                            size={18}
+                            size={17}
                           />
                         </div>
 
                         {review.verifiedPurchase && (
-                          <p className="text-green-600 text-sm font-bold mt-2 flex items-center gap-2">
+                          <p className="mt-2 flex items-center gap-2 text-xs font-semibold text-[#5e6450]">
                             <FaCheckCircle />
                             Verified Purchase
                           </p>
@@ -667,38 +635,37 @@ export default function ReviewSection({
                       </div>
                     </div>
 
-                    <span className="text-gray-400 text-sm whitespace-nowrap">
+                    <span className="whitespace-nowrap text-xs text-[#99968c]">
                       {review.createdAt
                         ? new Date(
                             review.createdAt
-                          ).toLocaleDateString(
-                            "en-IN",
-                            {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                            }
-                          )
+                          ).toLocaleDateString("en-IN", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                          })
                         : ""}
                     </span>
                   </div>
 
+                  {/* Review Content */}
                   {review.title && (
-                    <h5 className="font-black text-lg mt-6">
+                    <h5 className="mt-6 font-serif text-xl text-[#30362c]">
                       {review.title}
                     </h5>
                   )}
 
-                  <p className="text-gray-700 mt-3 leading-7 whitespace-pre-wrap break-words">
+                  <p className="mt-3 break-words whitespace-pre-wrap text-sm leading-7 text-[#77766f]">
                     {review.comment}
                   </p>
 
-                  <div className="border-t mt-6 pt-5">
-                    <p className="text-sm text-gray-500 mb-3">
+                  {/* Helpful Actions */}
+                  <div className="mt-6 border-t border-[#e4e1da] pt-5">
+                    <p className="mb-3 text-xs font-medium text-[#99968c]">
                       Was this review helpful?
                     </p>
 
-                    <div className="flex gap-3">
+                    <div className="flex flex-wrap gap-3">
                       <button
                         type="button"
                         disabled={
@@ -706,18 +673,14 @@ export default function ReviewSection({
                           `${review._id}-like`
                         }
                         onClick={() =>
-                          markHelpful(
-                            review._id,
-                            "like"
-                          )
+                          markHelpful(review._id, "like")
                         }
-                        className="flex items-center gap-2 border px-4 py-2 rounded-full text-gray-600 hover:bg-green-50 hover:text-green-700 hover:border-green-300 transition disabled:opacity-50"
+                        className="flex items-center gap-2 rounded-full border border-[#e4e1da] px-4 py-2 text-xs font-medium text-[#77766f] transition hover:border-[#aeb5a0] hover:bg-[#f1f2eb] hover:text-[#5e6450] disabled:opacity-50"
                       >
                         <FaThumbsUp />
                         Helpful
                         <span>
-                          {review.likes?.length ||
-                            0}
+                          {review.likes?.length || 0}
                         </span>
                       </button>
 
@@ -728,17 +691,13 @@ export default function ReviewSection({
                           `${review._id}-dislike`
                         }
                         onClick={() =>
-                          markHelpful(
-                            review._id,
-                            "dislike"
-                          )
+                          markHelpful(review._id, "dislike")
                         }
-                        className="flex items-center gap-2 border px-4 py-2 rounded-full text-gray-600 hover:bg-red-50 hover:text-red-600 hover:border-red-300 transition disabled:opacity-50"
+                        className="flex items-center gap-2 rounded-full border border-[#e4e1da] px-4 py-2 text-xs font-medium text-[#77766f] transition hover:border-[#d6b9ad] hover:bg-[#fbf0eb] hover:text-[#a66b4f] disabled:opacity-50"
                       >
                         <FaThumbsDown />
                         <span>
-                          {review.dislikes
-                            ?.length || 0}
+                          {review.dislikes?.length || 0}
                         </span>
                       </button>
                     </div>

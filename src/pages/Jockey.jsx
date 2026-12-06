@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 
 import { useCart } from "../CartContext";
@@ -9,6 +10,7 @@ import {
   FaHeart,
   FaChevronLeft,
   FaChevronRight,
+  FaShoppingBag,
 } from "react-icons/fa";
 
 export default function Jockey() {
@@ -20,16 +22,9 @@ export default function Jockey() {
     removeFromWishlist,
   } = useWishlist();
 
-  const [popupMessage, setPopupMessage] =
-    useState("");
+  const [popupMessage, setPopupMessage] = useState("");
 
-  const sizes = [
-    "S",
-    "M",
-    "L",
-    "XL",
-    "XXL",
-  ];
+  const sizes = ["S", "M", "L", "XL", "XXL"];
 
   const products = [
     {
@@ -49,7 +44,6 @@ export default function Jockey() {
           "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1200",
       },
     },
-
     {
       id: 2,
       title: "AM44 Lower",
@@ -67,7 +61,6 @@ export default function Jockey() {
           "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=1200",
       },
     },
-
     {
       id: 3,
       title: "SP27 Lower Slim Fit",
@@ -85,7 +78,6 @@ export default function Jockey() {
           "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1200",
       },
     },
-
     {
       id: 4,
       title: "3911 Polo T-Shirt",
@@ -103,7 +95,6 @@ export default function Jockey() {
           "https://images.unsplash.com/photo-1496747611176-843222e1e57c?q=80&w=1200",
       },
     },
-
     {
       id: 5,
       title: "AM12 Shorts",
@@ -121,7 +112,6 @@ export default function Jockey() {
           "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=1200",
       },
     },
-
     {
       id: 6,
       title: "9928 Tank Top",
@@ -139,7 +129,6 @@ export default function Jockey() {
           "https://images.unsplash.com/photo-1496747611176-843222e1e57c?q=80&w=1200",
       },
     },
-
     {
       id: 7,
       title: "7099 Socks",
@@ -157,7 +146,6 @@ export default function Jockey() {
           "https://images.unsplash.com/photo-1582735689369-4fe89db7114c?q=80&w=1200",
       },
     },
-
     {
       id: 8,
       title: "7106 Socks",
@@ -192,24 +180,18 @@ export default function Jockey() {
 
     if (exists) {
       removeFromWishlist(product.id);
-
-      showPopupMessage(
-        "Removed From Wishlist ❌"
-      );
+      showPopupMessage("Removed From Wishlist");
     } else {
       addToWishlist(product);
-
-      showPopupMessage(
-        "Added To Wishlist ❤️"
-      );
+      showPopupMessage("Added To Wishlist");
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#fff7ed]">
+    <div className="min-h-screen bg-[#faf9f6]">
       {popupMessage && (
-        <div className="fixed top-1/2 left-1/2 z-[9999] -translate-x-1/2 -translate-y-1/2">
-          <div className="bg-gradient-to-br from-gray-200 to-gray-400 text-[#1f2937] px-10 py-5 rounded-[25px] shadow-2xl text-xl font-bold animate-bounce">
+        <div className="fixed left-1/2 top-1/2 z-[9999] -translate-x-1/2 -translate-y-1/2 px-4">
+          <div className="rounded-2xl border border-[#e4e1da] bg-white px-8 py-5 text-center text-sm font-semibold text-[#30362c] shadow-2xl">
             {popupMessage}
           </div>
         </div>
@@ -217,36 +199,75 @@ export default function Jockey() {
 
       <Navbar variant="page" />
 
-      <div className="px-5 pt-6">
-        <div className="bg-[#7c3aed] text-white rounded-[40px] px-10 py-12 shadow-2xl">
-          <p className="uppercase tracking-[6px] text-sm text-gray-400 font-medium">
-            Premium Brand Collection
-          </p>
+      {/* Brand Hero */}
+      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-10">
+        <div className="relative overflow-hidden rounded-2xl bg-[#30362c] px-6 py-12 sm:rounded-3xl sm:px-12 sm:py-16 lg:px-16 lg:py-20">
+          <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full border border-white/10" />
+          <div className="absolute -right-8 -top-12 h-52 w-52 rounded-full border border-white/10" />
 
-          <h1 className="text-7xl font-black mt-4 leading-none">
-            JOCKEY COLLECTION
-          </h1>
+          <div className="relative z-10 max-w-3xl">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.35em] text-[#c8cbb8] sm:text-xs">
+              Premium Brand Collection
+            </p>
 
-          <p className="text-gray-300 mt-6 text-lg max-w-3xl leading-8">
-            Explore premium fashion collections,
-            trendy products, shorts, lowers,
-            polo t-shirts, socks and more.
+            <h1 className="mt-5 font-serif text-5xl leading-tight text-[#faf9f6] sm:text-6xl lg:text-8xl">
+              Jockey
+              <span className="block text-[#c8cbb8]">
+                Collection
+              </span>
+            </h1>
+
+            <p className="mt-6 max-w-2xl text-sm leading-7 text-[#deded4] sm:text-base">
+              Discover everyday comfort and effortless style.
+              Explore T-shirts, lowers, polo shirts, shorts,
+              socks and more from the collection.
+            </p>
+
+            <a
+              href="#jockey-products"
+              className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#faf9f6] px-7 py-3.5 text-xs font-semibold uppercase tracking-wider text-[#30362c] transition hover:bg-[#e9ebdf]"
+            >
+              Shop Collection
+              <FaShoppingBag />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Products */}
+      <section
+        id="jockey-products"
+        className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16"
+      >
+        <div className="mb-8 flex flex-col justify-between gap-3 sm:mb-10 sm:flex-row sm:items-end">
+          <div>
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-[#a66b4f]">
+              Comfort Meets Style
+            </p>
+
+            <h2 className="font-serif text-3xl text-[#30362c] sm:text-4xl">
+              Shop the Collection
+            </h2>
+          </div>
+
+          <p className="text-xs tracking-wide text-[#77766f]">
+            {products.length} PRODUCTS
           </p>
         </div>
-      </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 p-3 sm:p-8">
-        {products.map((product) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            addToCart={addToCart}
-            toggleWishlist={toggleWishlist}
-            wishlistItems={wishlistItems}
-            showPopupMessage={showPopupMessage}
-          />
-        ))}
-      </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+          {products.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              addToCart={addToCart}
+              toggleWishlist={toggleWishlist}
+              wishlistItems={wishlistItems}
+              showPopupMessage={showPopupMessage}
+            />
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
@@ -260,135 +281,143 @@ function ProductCard({
 }) {
   const colorKeys = Object.keys(product.colors);
 
-  const [selectedColor, setSelectedColor] =
-    useState(colorKeys[0]);
+  const [selectedColor, setSelectedColor] = useState(colorKeys[0]);
+  const [selectedSize, setSelectedSize] = useState(product.sizes[0]);
+  const [startIndex, setStartIndex] = useState(0);
 
-  const [selectedSize, setSelectedSize] =
-    useState(product.sizes[0]);
+  const visibleColors = colorKeys.slice(startIndex, startIndex + 3);
 
-  const [startIndex, setStartIndex] =
-    useState(0);
-
-  const visibleColors = colorKeys.slice(
-    startIndex,
-    startIndex + 3
+  const isWishlisted = wishlistItems.find(
+    (item) => item.id === product.id
   );
 
   return (
-    <div className="bg-white rounded-2xl sm:rounded-[30px] border border-orange-100 overflow-hidden shadow-md hover:shadow-2xl transition duration-500">
-      <div className="relative overflow-hidden">
+    <article className="group overflow-hidden rounded-2xl border border-[#e4e1da] bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:rounded-3xl">
+      {/* Product Image */}
+      <div className="relative overflow-hidden bg-[#f1efe9]">
         <img
           src={product.colors[selectedColor]}
-          alt=""
-          className="h-[140px] sm:h-[320px] w-full object-cover hover:scale-110 transition duration-500"
+          alt={product.title}
+          className="h-[155px] w-full object-cover transition duration-700 group-hover:scale-105 sm:h-[300px] lg:h-[330px]"
         />
 
         <button
+          type="button"
           onClick={() =>
             toggleWishlist({
               ...product,
-              image:
-                product.colors[selectedColor],
+              image: product.colors[selectedColor],
               name: product.title,
               selectedColor,
               selectedSize,
             })
           }
-          className={`absolute top-2 right-2 sm:top-4 sm:right-4 w-7 h-7 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-xs sm:text-base ${
-            wishlistItems.find(
-              (item) => item.id === product.id
-            )
-              ? "bg-red-500 text-white"
-              : "bg-white"
+          aria-label="Toggle wishlist"
+          className={`absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full shadow-sm transition sm:right-4 sm:top-4 sm:h-10 sm:w-10 ${
+            isWishlisted
+              ? "bg-[#a66b4f] text-white"
+              : "bg-white text-[#5e6450] hover:bg-[#e9ebdf]"
           }`}
         >
-          <FaHeart />
+          <FaHeart className="text-xs sm:text-sm" />
         </button>
+
+        <span className="absolute bottom-2 left-2 rounded-full bg-white/90 px-3 py-1 text-[9px] font-semibold uppercase tracking-wider text-[#5e6450] sm:bottom-4 sm:left-4">
+          {product.category}
+        </span>
       </div>
 
-      <div className="p-2.5 sm:p-5">
-        <div className="flex justify-between gap-1">
+      <div className="p-3 sm:p-5">
+        {/* Product Information */}
+        <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="font-bold text-xs sm:text-lg line-clamp-1">
+            <h3 className="line-clamp-2 font-serif text-sm text-[#30362c] sm:text-lg">
               {product.title}
             </h3>
 
-            <p className="text-gray-500 text-[10px] sm:text-sm">
-              {product.category}
+            <p className="mt-1 text-[10px] text-[#929087] sm:text-xs">
+              Jockey Collection
             </p>
           </div>
 
-          <p className="font-bold text-xs sm:text-lg shrink-0">
-            ₹{product.price}
+          <p className="shrink-0 text-sm font-semibold text-[#30362c] sm:text-base">
+            ₹{product.price.toLocaleString("en-IN")}
           </p>
         </div>
 
-        <div className="mt-4">
-          <p className="font-semibold text-[11px] sm:text-base mb-1 sm:mb-2">
-            Colors
-          </p>
+        {/* Colour Selection */}
+        <div className="mt-5">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#77766f] sm:text-xs">
+              Colour
+            </p>
+            <span className="text-[10px] capitalize text-[#929087]">
+              {selectedColor}
+            </span>
+          </div>
 
           <div className="flex items-center gap-2">
             <button
+              type="button"
+              disabled={startIndex === 0}
               onClick={() =>
-                setStartIndex(
-                  Math.max(startIndex - 1, 0)
-                )
+                setStartIndex(Math.max(startIndex - 1, 0))
               }
+              className="shrink-0 text-[#77766f] transition hover:text-[#30362c] disabled:opacity-30"
+              aria-label="Previous colours"
             >
-              <FaChevronLeft />
+              <FaChevronLeft className="text-xs" />
             </button>
 
-            <div className="flex gap-3 overflow-x-auto scrollbar-hide py-2">
+            <div className="flex flex-1 items-center justify-center gap-3">
               {visibleColors.map((color) => (
                 <button
                   key={color}
-                  onClick={() =>
-                    setSelectedColor(color)
-                  }
-                  className={`min-w-[28px] h-[28px] sm:min-w-[45px] sm:h-[45px] rounded-full border-2 sm:border-4 shadow-md transition-all duration-300 ${
+                  type="button"
+                  onClick={() => setSelectedColor(color)}
+                  aria-label={`Select ${color} colour`}
+                  className={`h-7 w-7 rounded-full border-2 transition sm:h-9 sm:w-9 ${
                     selectedColor === color
-                      ? "border-orange-200 scale-110"
-                      : "border-orange-200 hover:scale-105"
+                      ? "border-[#5e6450] ring-2 ring-[#e9ebdf]"
+                      : "border-[#e4e1da] hover:border-[#aeb39e]"
                   }`}
-                  style={{
-                    backgroundColor: color,
-                  }}
+                  style={{ backgroundColor: color }}
                 />
               ))}
             </div>
 
             <button
+              type="button"
+              disabled={startIndex >= colorKeys.length - 3}
               onClick={() =>
                 setStartIndex(
-                  Math.min(
-                    startIndex + 1,
-                    colorKeys.length - 3
-                  )
+                  Math.min(startIndex + 1, colorKeys.length - 3)
                 )
               }
+              className="shrink-0 text-[#77766f] transition hover:text-[#30362c] disabled:opacity-30"
+              aria-label="Next colours"
             >
-              <FaChevronRight />
+              <FaChevronRight className="text-xs" />
             </button>
           </div>
         </div>
 
-        <div className="mt-4">
-          <p className="font-semibold text-[11px] sm:text-base mb-1 sm:mb-2">
-            Sizes
+        {/* Size Selection */}
+        <div className="mt-5">
+          <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[#77766f] sm:text-xs">
+            Select Size
           </p>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5 sm:gap-2">
             {product.sizes.map((size) => (
               <button
                 key={size}
-                onClick={() =>
-                  setSelectedSize(size)
-                }
-                className={`px-2 py-0.5 sm:px-3 sm:py-1 rounded-full border text-[11px] sm:text-sm ${
+                type="button"
+                onClick={() => setSelectedSize(size)}
+                className={`rounded-full border px-2.5 py-1 text-[10px] font-medium transition sm:px-3 sm:py-1.5 sm:text-xs ${
                   selectedSize === size
-                    ? "bg-[#7c3aed] text-white"
-                    : "bg-white"
+                    ? "border-[#30362c] bg-[#30362c] text-white"
+                    : "border-[#e4e1da] bg-white text-[#5e6450] hover:border-[#5e6450]"
                 }`}
               >
                 {size}
@@ -397,26 +426,26 @@ function ProductCard({
           </div>
         </div>
 
+        {/* Add to Cart */}
         <button
+          type="button"
           onClick={() => {
             addToCart({
               ...product,
-              image:
-                product.colors[selectedColor],
+              image: product.colors[selectedColor],
               name: product.title,
               selectedColor,
               selectedSize,
             });
 
-            showPopupMessage(
-              "Added To Cart 🛒"
-            );
+            showPopupMessage("Added To Cart");
           }}
-          className="mt-3 sm:mt-5 w-full bg-[#7c3aed] text-white text-xs sm:text-base py-2 sm:py-3 rounded-xl sm:rounded-2xl hover:bg-[#1e1b4b] transition"
+          className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#30362c] py-2.5 text-[10px] font-semibold uppercase tracking-wider text-white transition hover:bg-[#5e6450] sm:py-3 sm:text-xs"
         >
+          <FaShoppingBag />
           Add To Cart
         </button>
       </div>
-    </div>
+    </article>
   );
 }

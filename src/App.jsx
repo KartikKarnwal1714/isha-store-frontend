@@ -1,3 +1,4 @@
+
 import { Routes, Route } from "react-router-dom";
 
 import Home from "./pages/Home";
@@ -8,8 +9,6 @@ import Brands from "./pages/Brands";
 import Cart from "./pages/Cart";
 import Cosmetics from "./pages/Cosmetics";
 import Jewellery from "./pages/Jewellery";
-
-import NewBorn from "./pages/NewBorn";
 
 import Wishlist from "./pages/Wishlist";
 import Jockey from "./pages/Jockey";
@@ -23,9 +22,6 @@ import WomenCategoryProducts from "./pages/WomenCategoryProducts";
 import KidsCategoryProducts from "./pages/KidsCategoryProducts";
 import CosmeticsCategoryProducts from "./pages/CosmeticsCategoryProducts";
 import JewelleryCategoryProducts from "./pages/JewelleryCategoryProducts";
-
-
-import NewBornCategoryProducts from "./pages/NewBornCategoryProducts";
 
 import Profile from "./pages/Profile";
 import Help from "./pages/Help";
@@ -49,12 +45,11 @@ function App() {
       <Route path="/women" element={<Women />} />
       <Route path="/kids" element={<Kids />} />
       <Route path="/brands" element={<Brands />} />
+
+      {/* Personal Care - existing Cosmetics functionality */}
       <Route path="/cosmetics" element={<Cosmetics />} />
+
       <Route path="/jewellery" element={<Jewellery />} />
-
-
-      <Route path="/newborn" element={<NewBorn />} />
-
 
       <Route path="/wishlist" element={<Wishlist />} />
 
@@ -101,14 +96,6 @@ function App() {
         element={<JewelleryCategoryProducts />}
       />
 
-
-
-      <Route
-        path="/newborn/products/:subCategory"
-        element={<NewBornCategoryProducts />}
-      />
-
-
       <Route path="/profile" element={<Profile />} />
 
       <Route
@@ -149,10 +136,9 @@ function App() {
       />
 
       <Route
-       path="/payment-failed"
-       element={<PaymentFailed />}
+        path="/payment-failed"
+        element={<PaymentFailed />}
       />
-
     </Routes>
   );
 }

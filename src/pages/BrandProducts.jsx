@@ -1,8 +1,13 @@
+
 import { useState, useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useCart } from "../CartContext";
 import { useWishlist } from "../WishlistContext";
-import { FaHeart, FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import {
+  FaHeart,
+  FaChevronLeft,
+  FaChevronRight,
+} from "react-icons/fa";
 import Navbar from "../components/Navbar";
 import { API_URL } from "../utils/apiUrl";
 
@@ -28,6 +33,10 @@ export default function BrandProducts() {
 
   const rowRefs = useRef([]);
 
+  // =====================================================
+  // POPUP MESSAGE
+  // =====================================================
+
   const showPopupMessage = (message) => {
     setPopup({
       show: true,
@@ -42,6 +51,10 @@ export default function BrandProducts() {
     }, 2000);
   };
 
+  // =====================================================
+  // PRODUCT IMAGE
+  // =====================================================
+
   const getProductImage = (product) => {
     return (
       product.colors?.[0]?.images?.[0] ||
@@ -52,6 +65,10 @@ export default function BrandProducts() {
     );
   };
 
+  // =====================================================
+  // DEFAULT COLOR AND SIZE
+  // =====================================================
+
   const getDefaultColor = (product) => {
     return product.colors?.[0] || null;
   };
@@ -59,6 +76,10 @@ export default function BrandProducts() {
   const getDefaultSize = (product) => {
     return product.colors?.[0]?.sizes?.[0] || null;
   };
+
+  // =====================================================
+  // PRODUCT PRICE
+  // =====================================================
 
   const getProductPrice = (product) => {
     return Number(
@@ -76,17 +97,21 @@ export default function BrandProducts() {
     );
   };
 
+  // =====================================================
+  // ADD TO CART
+  // =====================================================
+
   const handleAddToCart = (product) => {
     const defaultColor = getDefaultColor(product);
     const defaultSize = getDefaultSize(product);
 
     if (!defaultColor || !defaultSize) {
-      showPopupMessage("Size or color not available ❌");
+      showPopupMessage("Size or color not available");
       return;
     }
 
     if (Number(defaultSize.stock) <= 0) {
-      showPopupMessage("Product out of stock ❌");
+      showPopupMessage("Product out of stock");
       return;
     }
 
@@ -95,8 +120,7 @@ export default function BrandProducts() {
       title: product.name,
       image: getProductImage(product),
       selectedSize: defaultSize.size || "Default",
-      selectedColor:
-        defaultColor.colorName || "Default",
+      selectedColor: defaultColor.colorName || "Default",
       price:
         Number(defaultSize.price) > 0
           ? defaultSize.price
@@ -108,8 +132,12 @@ export default function BrandProducts() {
       quantity: 1,
     });
 
-    showPopupMessage("Added To Cart 🛒");
+    showPopupMessage("Added to Cart");
   };
+
+  // =====================================================
+  // WISHLIST
+  // =====================================================
 
   const toggleWishlist = (product) => {
     const exists = wishlistItems.find(
@@ -120,7 +148,7 @@ export default function BrandProducts() {
 
     if (exists) {
       removeFromWishlist(product._id);
-      showPopupMessage("Removed from Wishlist ❌");
+      showPopupMessage("Removed from Wishlist");
     } else {
       addToWishlist({
         ...product,
@@ -136,30 +164,14 @@ export default function BrandProducts() {
             : product.originalPrice,
       });
 
-      showPopupMessage("Added to Wishlist ❤️");
+      showPopupMessage("Added to Wishlist");
     }
   };
 
-  /*
-    FETCH ALL PRODUCTS OF THE BRAND
-
-    Maximum = 1000 products
-
-    Backend is requested in pages of 50.
-
-    Example:
-
-    50
-    50
-    50
-    50
-    ...
-    
-    until:
-    - no more products
-    OR
-    - 1000 products are reached
-  */
+  // =====================================================
+  // FETCH ALL PRODUCTS OF THE BRAND
+  // Maximum 1000 products, requested in pages of 50.
+  // =====================================================
 
   const fetchBrandProducts = async () => {
     try {
@@ -184,15 +196,12 @@ export default function BrandProducts() {
         );
 
         if (!productRes.ok) {
-          throw new Error(
-            "Failed to fetch brand products"
-          );
+          throw new Error("Failed to fetch brand products");
         }
 
         const productData = await productRes.json();
 
-        const pageProducts =
-          productData.products || [];
+        const pageProducts = productData.products || [];
 
         if (pageProducts.length === 0) {
           break;
@@ -218,71 +227,52 @@ export default function BrandProducts() {
         page++;
       }
 
-      setProducts(
-        allProducts.slice(0, maxProducts)
-      );
+      setProducts(allProducts.slice(0, maxProducts));
 
-      /*
-        FETCH BRAND INFORMATION
-      */
+      // FETCH BRAND INFORMATION
 
-      const brandRes = await fetch(
-        `${API_URL}/brands`
-      );
+      const brandRes = await fetch(`${API_URL}/brands`);
 
       if (brandRes.ok) {
         const brandData = await brandRes.json();
 
-        const selectedBrand =
-          brandData.brands?.find(
-            (item) =>
-              item.name.toLowerCase() ===
-              brandName.toLowerCase()
-          );
+        const selectedBrand = brandData.brands?.find(
+          (item) =>
+            item.name.toLowerCase() === brandName.toLowerCase()
+        );
 
         setBrand(selectedBrand || null);
       }
     } catch (error) {
-      console.log(
-        "Brand Products Error:",
-        error
-      );
-
+      console.log("Brand Products Error:", error);
       setProducts([]);
     } finally {
       setLoading(false);
     }
   };
 
+  // =====================================================
+  // LOAD BRAND PRODUCTS
+  // =====================================================
+
   useEffect(() => {
     fetchBrandProducts();
-
     rowRefs.current = [];
   }, [brandName]);
 
-  /*
-    DIVIDE PRODUCTS INTO GROUPS OF 15
-
-    Example:
-
-    45 products
-
-    Row 1 = 1 - 15
-    Row 2 = 16 - 30
-    Row 3 = 31 - 45
-  */
+  // =====================================================
+  // DIVIDE PRODUCTS INTO GROUPS OF 15
+  // =====================================================
 
   const productRows = [];
 
   for (let i = 0; i < products.length; i += 15) {
-    productRows.push(
-      products.slice(i, i + 15)
-    );
+    productRows.push(products.slice(i, i + 15));
   }
 
-  /*
-    SLIDE ONE PARTICULAR ROW LEFT
-  */
+  // =====================================================
+  // SLIDE ROW LEFT
+  // =====================================================
 
   const scrollRowLeft = (rowIndex) => {
     const row = rowRefs.current[rowIndex];
@@ -295,9 +285,9 @@ export default function BrandProducts() {
     }
   };
 
-  /*
-    SLIDE ONE PARTICULAR ROW RIGHT
-  */
+  // =====================================================
+  // SLIDE ROW RIGHT
+  // =====================================================
 
   const scrollRowRight = (rowIndex) => {
     const row = rowRefs.current[rowIndex];
@@ -310,423 +300,318 @@ export default function BrandProducts() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-[#f7f7f7]">
+  // =====================================================
+  // UI
+  // =====================================================
 
-      {/* POPUP */}
+  return (
+    <div className="min-h-screen bg-[#faf9f6] text-[#30362c]">
+
+      {/* =================================================
+          POPUP MESSAGE
+      ================================================= */}
 
       {popup.show && (
-        <div className="fixed inset-0 flex items-center justify-center z-[5000] pointer-events-none">
-          <div className="bg-gradient-to-br from-gray-300 via-gray-200 to-gray-400 px-10 py-6 rounded-[30px] shadow-[0_10px_40px_rgba(0,0,0,0.35)] border border-white/40 backdrop-blur-xl animate-bounce">
-            <h2 className="text-2xl font-black text-black tracking-wide">
+        <div className="fixed inset-0 flex items-center justify-center z-[5000] pointer-events-none px-4">
+          <div className="bg-[#30362c] text-white px-8 py-5 rounded-2xl shadow-2xl border border-white/10 animate-bounce">
+            <h2 className="text-base sm:text-lg font-semibold tracking-wide">
               {popup.text}
             </h2>
           </div>
         </div>
       )}
 
-      {/* NAVBAR */}
+      {/* =================================================
+          NAVBAR
+      ================================================= */}
 
       <Navbar variant="page" />
 
-      {/* BRAND BANNER */}
+      {/* =================================================
+          BRAND BANNER
+      ================================================= */}
 
-      <section className="relative h-[420px] rounded-b-[50px] overflow-hidden bg-black">
+      <section className="relative h-[340px] sm:h-[420px] overflow-hidden bg-[#30362c]">
 
-        {brand?.bannerImage ||
-        brand?.brandImage ? (
+        {brand?.bannerImage || brand?.brandImage ? (
           <img
-            src={
-              brand.bannerImage ||
-              brand.brandImage
-            }
-            alt={brand?.name}
-            className="w-full h-full object-cover"
+            src={brand.bannerImage || brand.brandImage}
+            alt={brand?.name || brandName}
+            className="absolute inset-0 w-full h-full object-cover"
           />
-        ) : null}
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-[#30362c] via-[#4c5341] to-[#777b67]" />
+        )}
 
-        <div className="absolute inset-0 bg-black/50 flex flex-col justify-center px-10 md:px-20">
+        {/* DARK OVERLAY */}
 
-          <p className="text-white uppercase tracking-[4px]">
-            Brand Collection
+        <div className="absolute inset-0 bg-[#20251e]/55" />
+
+        {/* BRAND CONTENT */}
+
+        <div className="relative z-10 h-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-16 flex flex-col justify-center">
+
+          <p className="text-[#e0c1a9] text-xs sm:text-sm uppercase tracking-[0.3em] font-medium">
+            Discover the Collection
           </p>
 
           <h1
-            className="text-5xl md:text-6xl font-black mt-4"
+            className="text-5xl sm:text-6xl md:text-7xl font-normal font-serif mt-5 tracking-tight"
             style={{
-              color:
-                brand?.nameColor ||
-                "#ffffff",
+              color: brand?.nameColor || "#ffffff",
             }}
           >
             {brand?.name || brandName}
           </h1>
 
-          <p className="text-gray-200 mt-5 max-w-xl">
+          <p className="text-white/80 mt-5 max-w-xl text-sm sm:text-base leading-7">
             {brand?.tagline ||
-              `Explore all products from ${brandName}`}
+              `Explore the latest collection and discover all products from ${brandName}.`}
           </p>
+
+          <div className="w-16 h-[2px] bg-[#c18a6e] mt-7" />
 
         </div>
       </section>
 
-      {/* PRODUCTS SECTION */}
+      {/* =================================================
+          PRODUCTS SECTION
+      ================================================= */}
 
-      <section className="px-5 sm:px-8 py-12 sm:py-16">
+      <section className="max-w-[1600px] mx-auto px-4 sm:px-8 lg:px-12 py-12 sm:py-16">
 
-        {/* HEADING */}
+        {/* =================================================
+            COLLECTION HEADING
+        ================================================= */}
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 mb-10">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5 mb-10">
 
           <div>
+            <p className="text-xs uppercase tracking-[0.25em] text-[#a66b4f] font-semibold mb-3">
+              The Collection
+            </p>
 
-            <h2 className="text-3xl sm:text-4xl font-black">
+            <h2 className="text-3xl sm:text-4xl font-normal font-serif">
               {brand?.name || brandName} Products
             </h2>
 
-            <p className="text-gray-500 mt-2">
-              Explore all products from this brand
+            <p className="text-[#77766f] mt-3 text-sm">
+              Explore the complete collection from this brand.
             </p>
 
             {!loading && (
-              <p className="text-gray-400 text-sm mt-1">
+              <p className="text-xs text-[#929087] mt-2">
                 {products.length} products available
               </p>
             )}
-
           </div>
 
           <Link
             to="/brands"
-            className="bg-black text-white px-6 py-3 rounded-full text-center"
+            className="inline-flex items-center justify-center border border-[#30362c] text-[#30362c] px-6 py-3 rounded-full text-sm font-semibold hover:bg-[#30362c] hover:text-white transition-all duration-300"
           >
             Back to Brands
           </Link>
 
         </div>
 
-        {/* LOADING */}
+        {/* =================================================
+            LOADING
+        ================================================= */}
 
         {loading ? (
+          <div className="flex flex-col items-center justify-center py-24">
 
-          <div className="flex items-center justify-center py-20">
+            <div className="w-10 h-10 border-4 border-[#e4e1da] border-t-[#5e6450] rounded-full animate-spin" />
 
-            <p className="text-xl font-semibold">
+            <p className="text-sm text-[#77766f] mt-5">
               Loading all products...
             </p>
 
           </div>
-
         ) : products.length === 0 ? (
 
-          /* NO PRODUCTS */
+          /* =================================================
+              NO PRODUCTS
+          ================================================= */
 
-          <div className="bg-white rounded-3xl p-10 text-center shadow">
+          <div className="bg-white border border-[#e4e1da] rounded-2xl p-10 sm:p-16 text-center">
 
-            <h3 className="text-3xl font-bold">
-              No products found
+            <h3 className="text-3xl font-serif">
+              No Products Found
             </h3>
 
-            <p className="text-gray-500 mt-3">
-              Add products with brand name "
-              {brandName}" from admin panel.
+            <p className="text-[#77766f] mt-4 text-sm">
+              Add products with brand name "{brandName}" from the admin panel.
             </p>
+
+            <Link
+              to="/brands"
+              className="inline-block mt-7 bg-[#30362c] text-white px-7 py-3 rounded-full text-sm font-semibold hover:bg-[#5e6450] transition-colors"
+            >
+              Explore Other Brands
+            </Link>
 
           </div>
 
         ) : (
 
-          /* MULTIPLE PRODUCT ROWS */
+          /* =================================================
+              MULTIPLE PRODUCT ROWS
+          ================================================= */
 
-          <div className="space-y-10">
+          <div className="space-y-12">
 
-            {productRows.map(
-              (rowProducts, rowIndex) => (
+            {productRows.map((rowProducts, rowIndex) => (
+
+              <div
+                key={rowIndex}
+                className="relative group/row"
+              >
+
+                {/* LEFT ARROW */}
+
+                {rowProducts.length > 4 && (
+                  <button
+                    type="button"
+                    onClick={() => scrollRowLeft(rowIndex)}
+                    aria-label="Scroll products left"
+                    className="absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 z-30 bg-white border border-[#e4e1da] w-10 h-10 sm:w-12 sm:h-12 rounded-full shadow-lg flex items-center justify-center text-[#30362c] hover:bg-[#30362c] hover:text-white transition-all duration-300"
+                  >
+                    <FaChevronLeft />
+                  </button>
+                )}
+
+                {/* PRODUCT ROW */}
 
                 <div
-                  key={rowIndex}
-                  className="relative"
+                  ref={(element) => {
+                    rowRefs.current[rowIndex] = element;
+                  }}
+                  className="flex gap-4 sm:gap-5 overflow-x-auto scroll-smooth px-1 sm:px-2 pb-5"
+                  style={{
+                    scrollbarWidth: "none",
+                    msOverflowStyle: "none",
+                  }}
                 >
 
-                  {/* LEFT ARROW */}
+                  {rowProducts.map((product) => {
 
-                  {rowProducts.length > 4 && (
-                    <button
-                      onClick={() =>
-                        scrollRowLeft(
-                          rowIndex
-                        )
-                      }
-                      className="
-                        absolute
-                        left-1
-                        sm:left-3
-                        top-1/2
-                        -translate-y-1/2
-                        z-30
-                        bg-white
-                        w-12
-                        h-12
-                        sm:w-14
-                        sm:h-14
-                        rounded-full
-                        shadow-xl
-                        flex
-                        items-center
-                        justify-center
-                        text-xl
-                        hover:bg-black
-                        hover:text-white
-                        transition
-                      "
-                    >
-                      <FaChevronLeft />
-                    </button>
-                  )}
+                    const isWishlisted = wishlistItems.find(
+                      (item) => item._id === product._id
+                    );
 
-                  {/* PRODUCT ROW */}
+                    const price = getProductPrice(product);
 
-                  <div
-                    ref={(element) => {
-                      rowRefs.current[rowIndex] =
-                        element;
-                    }}
-                    className="
-                      flex
-                      gap-4
-                      sm:gap-5
-                      overflow-x-auto
-                      scroll-smooth
-                      px-1
-                      sm:px-2
-                      pb-5
-                    "
-                    style={{
-                      scrollbarWidth: "none",
-                      msOverflowStyle: "none",
-                    }}
-                  >
+                    const originalPrice =
+                      getProductOriginalPrice(product);
 
-                    {rowProducts.map(
-                      (product) => {
+                    return (
+                      <div
+                        key={product._id}
+                        className="flex-none w-[72%] xs:w-[48%] sm:w-[34%] lg:w-[24%] xl:w-[22%] max-w-[300px] bg-white border border-[#e9e6df] rounded-2xl overflow-hidden hover:shadow-lg transition-all duration-500 group"
+                      >
 
-                        const isWishlisted =
-                          wishlistItems.find(
-                            (item) =>
-                              item._id ===
-                              product._id
-                          );
+                        {/* PRODUCT IMAGE */}
 
-                        const price =
-                          getProductPrice(
-                            product
-                          );
+                        <div className="relative overflow-hidden bg-[#f1efe9]">
 
-                        const originalPrice =
-                          getProductOriginalPrice(
-                            product
-                          );
+                          <Link to={`/product/${product._id}`}>
+                            <img
+                              src={getProductImage(product)}
+                              alt={product.name}
+                              className="w-full h-[240px] sm:h-[280px] object-cover group-hover:scale-105 transition-transform duration-700"
+                            />
+                          </Link>
 
-                        return (
+                          {/* WISHLIST BUTTON */}
 
-                          <div
-                            key={
-                              product._id
+                          <button
+                            type="button"
+                            onClick={() => toggleWishlist(product)}
+                            aria-label={
+                              isWishlisted
+                                ? "Remove from wishlist"
+                                : "Add to wishlist"
                             }
-                            className="
-                              flex-none
-                              bg-[#fffaf2]
-                              rounded-[28px]
-                              overflow-hidden
-                              shadow-md
-                              hover:shadow-2xl
-                              transition
-                              duration-500
-                              group
-                            "
-                            style={{
-                              width:
-                                "calc((100% - 80px) / 4.25)",
-                            }}
+                            className={`absolute top-3 right-3 w-10 h-10 rounded-full flex items-center justify-center shadow-md transition-all duration-300 ${
+                              isWishlisted
+                                ? "bg-[#a66b4f] text-white"
+                                : "bg-white text-[#55574d] hover:bg-[#30362c] hover:text-white"
+                            }`}
                           >
+                            <FaHeart />
+                          </button>
 
-                            {/* IMAGE */}
+                        </div>
 
-                            <div className="relative overflow-hidden">
+                        {/* PRODUCT DETAILS */}
 
-                              <Link
-                                to={`/product/${product._id}`}
-                              >
+                        <div className="p-4 sm:p-5">
 
-                                <img
-                                  src={getProductImage(
-                                    product
-                                  )}
-                                  alt={
-                                    product.name
-                                  }
-                                  className="
-                                    w-full
-                                    h-[260px]
-                                    object-cover
-                                    group-hover:scale-105
-                                    transition
-                                    duration-500
-                                  "
-                                />
+                          <Link to={`/product/${product._id}`}>
+                            <h3 className="text-base font-semibold text-[#30362c] line-clamp-1 hover:text-[#a66b4f] transition-colors">
+                              {product.name}
+                            </h3>
+                          </Link>
 
-                              </Link>
+                          <p className="text-xs text-[#89877e] mt-1 line-clamp-1">
+                            {product.brand || brandName}
+                          </p>
 
-                              {/* WISHLIST */}
+                          {/* PRODUCT PRICE */}
 
-                              <button
-                                onClick={() =>
-                                  toggleWishlist(
-                                    product
-                                  )
-                                }
-                                className={`
-                                  absolute
-                                  top-4
-                                  right-4
-                                  w-11
-                                  h-11
-                                  rounded-full
-                                  flex
-                                  items-center
-                                  justify-center
-                                  shadow-lg
-                                  transition
-                                  ${
-                                    isWishlisted
-                                      ? "bg-red-500 text-white"
-                                      : "bg-white text-gray-800 hover:bg-black hover:text-white"
-                                  }
-                                `}
-                              >
-                                <FaHeart />
-                              </button>
+                          <div className="flex flex-wrap items-center gap-2 mt-4">
 
-                            </div>
+                            <span className="text-lg font-semibold text-[#30362c]">
+                              ₹{price}
+                            </span>
 
-                            {/* DETAILS */}
-
-                            <div className="p-5">
-
-                              <Link
-                                to={`/product/${product._id}`}
-                              >
-
-                                <h3 className="text-lg font-bold line-clamp-1 hover:underline">
-                                  {
-                                    product.name
-                                  }
-                                </h3>
-
-                              </Link>
-
-                              <p className="text-gray-500 text-sm mt-1 line-clamp-1">
-                                {product.brand ||
-                                  brandName}
-                              </p>
-
-                              {/* PRICE */}
-
-                              <div className="mt-3">
-
-                                <p className="font-black text-xl text-[#7c3aed]">
-                                  ₹{price}
-                                </p>
-
-                                {originalPrice >
-                                  0 && (
-                                  <p className="text-gray-400 line-through text-sm">
-                                    ₹
-                                    {
-                                      originalPrice
-                                    }
-                                  </p>
-                                )}
-
-                              </div>
-
-                              {/* ADD TO CART */}
-
-                              <button
-                                onClick={() =>
-                                  handleAddToCart(
-                                    product
-                                  )
-                                }
-                                className="
-                                  mt-5
-                                  bg-[#7c3aed]
-                                  text-white
-                                  px-5
-                                  py-3
-                                  rounded-full
-                                  hover:bg-black
-                                  transition
-                                  w-full
-                                "
-                              >
-                                Add To Cart
-                              </button>
-
-                            </div>
+                            {originalPrice > 0 && (
+                              <span className="text-xs text-[#99968e] line-through">
+                                ₹{originalPrice}
+                              </span>
+                            )}
 
                           </div>
-                        );
-                      }
-                    )}
 
-                  </div>
+                          {/* ADD TO CART BUTTON */}
 
-                  {/* RIGHT ARROW */}
+                          <button
+                            type="button"
+                            onClick={() => handleAddToCart(product)}
+                            className="mt-5 w-full bg-[#30362c] text-white py-3 rounded-full text-xs sm:text-sm font-semibold tracking-wide hover:bg-[#5e6450] transition-all duration-300"
+                          >
+                            Add to Cart
+                          </button>
 
-                  {rowProducts.length > 4 && (
-                    <button
-                      onClick={() =>
-                        scrollRowRight(
-                          rowIndex
-                        )
-                      }
-                      className="
-                        absolute
-                        right-1
-                        sm:right-3
-                        top-1/2
-                        -translate-y-1/2
-                        z-30
-                        bg-white
-                        w-12
-                        h-12
-                        sm:w-14
-                        sm:h-14
-                        rounded-full
-                        shadow-xl
-                        flex
-                        items-center
-                        justify-center
-                        text-xl
-                        hover:bg-black
-                        hover:text-white
-                        transition
-                      "
-                    >
-                      <FaChevronRight />
-                    </button>
-                  )}
+                        </div>
+                      </div>
+                    );
+                  })}
 
                 </div>
-              )
-            )}
+
+                {/* RIGHT ARROW */}
+
+                {rowProducts.length > 4 && (
+                  <button
+                    type="button"
+                    onClick={() => scrollRowRight(rowIndex)}
+                    aria-label="Scroll products right"
+                    className="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 z-30 bg-white border border-[#e4e1da] w-10 h-10 sm:w-12 sm:h-12 rounded-full shadow-lg flex items-center justify-center text-[#30362c] hover:bg-[#30362c] hover:text-white transition-all duration-300"
+                  >
+                    <FaChevronRight />
+                  </button>
+                )}
+
+              </div>
+            ))}
 
           </div>
         )}
 
       </section>
-
     </div>
   );
 }

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -12,7 +13,10 @@ import {
   FaPlus,
   FaTrash,
   FaTimes,
+  FaBriefcase,
+  FaLocationArrow,
 } from "react-icons/fa";
+
 import { API_URL } from "../utils/apiUrl";
 
 const EMPTY_FORM = {
@@ -31,7 +35,6 @@ const EMPTY_FORM = {
 
 export default function Addresses() {
   const navigate = useNavigate();
-
   const { setSelectedAddress } = useCart();
 
   const [customer, setCustomer] = useState(null);
@@ -110,12 +113,6 @@ export default function Addresses() {
     }
   };
 
-  // ======================================================
-  // AUTO-FILL CITY / STATE FROM PINCODE
-  // Routed through our own server (see routes/locationRoutes.js)
-  // because the India Post pincode API does not support
-  // being called directly from a browser (no CORS headers).
-  // ======================================================
   const lookupPincode = async (pincode) => {
     const cleanPincode = pincode.trim();
 
@@ -145,13 +142,6 @@ export default function Addresses() {
     }
   };
 
-  // ======================================================
-  // AUTO-DETECT ADDRESS FROM CURRENT GPS LOCATION
-  // Routed through our own server (see routes/locationRoutes.js)
-  // because Nominatim requires a real User-Agent header,
-  // which browsers do not let JavaScript set, and it also
-  // blocks a lot of generic direct-from-browser requests.
-  // ======================================================
   const useMyLocation = () => {
     if (!navigator.geolocation) {
       setError("Location detection is not supported on this device.");
@@ -394,26 +384,38 @@ export default function Addresses() {
     }
   };
 
+  const getAddressIcon = (type) => {
+    if (type === "Office") return <FaBriefcase />;
+    if (type === "Other") return <FaMapMarkerAlt />;
+    return <FaHome />;
+  };
+
   return (
-    <div className="min-h-screen bg-[#fff7ed] px-4 py-8 md:px-8">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-8">
-          <div className="flex items-center gap-4">
+    <div className="min-h-screen bg-[#faf9f6] text-[#30362c]">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+
+        {/* Page Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-10">
+          <div className="flex items-start gap-4">
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="w-11 h-11 rounded-full bg-white border flex items-center justify-center hover:bg-black hover:text-white"
+              className="w-11 h-11 shrink-0 rounded-full border border-[#e4e1da] bg-white flex items-center justify-center hover:bg-[#30362c] hover:text-white transition-all duration-300"
             >
               <FaArrowLeft />
             </button>
 
             <div>
-              <h1 className="text-4xl font-black text-[#1e1b4b]">
+              <p className="text-xs uppercase tracking-[0.25em] text-[#a66b4f] font-semibold mb-2">
+                Your Account
+              </p>
+
+              <h1 className="text-3xl md:text-5xl font-normal font-serif tracking-tight">
                 My Addresses
               </h1>
 
-              <p className="text-gray-500 mt-2">
-                Manage your delivery addresses.
+              <p className="text-sm text-[#77766f] mt-3">
+                Manage your saved delivery addresses.
               </p>
             </div>
           </div>
@@ -427,70 +429,88 @@ export default function Addresses() {
               setError("");
               setSuccess("");
             }}
-            className="flex items-center justify-center gap-2 bg-[#7c3aed] text-white px-6 py-3 rounded-xl font-bold hover:bg-[#6d28d9]"
+            className="flex items-center justify-center gap-2 bg-[#30362c] text-white px-6 py-3.5 rounded-full text-sm font-semibold hover:bg-[#5e6450] transition-all duration-300"
           >
             <FaPlus />
-            Add Address
+            Add New Address
           </button>
         </div>
 
+        {/* Notifications */}
         {error && (
-          <div className="mb-5 bg-red-50 border border-red-200 text-red-700 p-4 rounded-2xl flex justify-between">
+          <div className="mb-6 bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl flex justify-between items-center text-sm">
             <span>{error}</span>
 
-            <button onClick={() => setError("")}>
+            <button
+              type="button"
+              onClick={() => setError("")}
+              className="ml-4"
+            >
               <FaTimes />
             </button>
           </div>
         )}
 
         {success && (
-          <div className="mb-5 bg-green-50 border border-green-200 text-green-700 p-4 rounded-2xl flex justify-between">
+          <div className="mb-6 bg-[#edf1e9] border border-[#dce3d5] text-[#4f6247] p-4 rounded-xl flex justify-between items-center text-sm">
             <span>{success}</span>
 
-            <button onClick={() => setSuccess("")}>
+            <button
+              type="button"
+              onClick={() => setSuccess("")}
+              className="ml-4"
+            >
               <FaTimes />
             </button>
           </div>
         )}
 
+        {/* Address Form */}
         {showForm && (
           <form
             onSubmit={saveAddress}
-            className="bg-white rounded-3xl shadow-lg p-6 md:p-8 mb-8"
+            className="bg-white border border-[#e4e1da] rounded-2xl p-5 md:p-8 mb-10 shadow-sm"
           >
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-black">
-                {editingId ? "Edit Address" : "Add New Address"}
-              </h2>
+            <div className="flex justify-between items-center mb-7">
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-[#a66b4f] font-semibold mb-2">
+                  Address Details
+                </p>
+
+                <h2 className="text-2xl md:text-3xl font-serif">
+                  {editingId ? "Edit Address" : "Add New Address"}
+                </h2>
+              </div>
 
               <button
                 type="button"
                 onClick={resetForm}
-                className="w-10 h-10 border rounded-full flex items-center justify-center"
+                className="w-10 h-10 rounded-full border border-[#e4e1da] flex items-center justify-center hover:bg-[#f1efe9] transition-colors"
               >
                 <FaTimes />
               </button>
             </div>
 
+            {/* Current Location */}
             <button
               type="button"
               onClick={useMyLocation}
               disabled={locating}
-              className="mb-6 w-full flex items-center justify-center gap-2 border-2 border-[#7c3aed] text-[#7c3aed] py-3 rounded-xl font-bold hover:bg-purple-50 disabled:opacity-50"
+              className="mb-6 w-full flex items-center justify-center gap-3 border border-[#cbd3c2] bg-[#f4f5f0] text-[#4e5944] py-4 rounded-xl font-semibold text-sm hover:bg-[#e9ede3] transition-colors disabled:opacity-50"
             >
-              <FaMapMarkerAlt />
+              <FaLocationArrow />
+
               {locating
                 ? "Detecting your location..."
                 : "Use My Current Location"}
             </button>
 
-            <p className="text-sm text-gray-500 -mt-4 mb-6">
-              Or enter your address manually below — city and state
-              fill in automatically once you type your pincode.
+            <p className="text-sm text-[#77766f] mb-7">
+              Or enter your address manually. City and state can fill in
+              automatically after entering your pincode.
             </p>
 
-            <div className="grid md:grid-cols-2 gap-5">
+            <div className="grid sm:grid-cols-2 gap-x-6 gap-y-5">
               <AddressInput
                 label="Full Name"
                 name="fullName"
@@ -549,7 +569,7 @@ export default function Addresses() {
               <AddressInput
                 label={
                   pincodeLookupLoading
-                    ? "Pincode (looking up city/state...)"
+                    ? "Pincode (looking up...)"
                     : "Pincode"
                 }
                 name="pincode"
@@ -560,7 +580,7 @@ export default function Addresses() {
               />
 
               <div>
-                <label className="block font-bold mb-2">
+                <label className="block text-sm font-semibold mb-2 text-[#30362c]">
                   Address Type
                 </label>
 
@@ -568,7 +588,7 @@ export default function Addresses() {
                   name="addressType"
                   value={form.addressType}
                   onChange={handleChange}
-                  className="w-full border rounded-xl p-3 outline-none bg-white"
+                  className="w-full border border-[#e4e1da] rounded-xl px-4 py-3.5 outline-none bg-white text-sm focus:border-[#5e6450] transition-colors"
                 >
                   <option value="Home">Home</option>
                   <option value="Office">Office</option>
@@ -577,7 +597,7 @@ export default function Addresses() {
               </div>
 
               <div>
-                <label className="block font-bold mb-2">
+                <label className="block text-sm font-semibold mb-2 text-[#30362c]">
                   Country
                 </label>
 
@@ -586,174 +606,212 @@ export default function Addresses() {
                   name="country"
                   value={form.country}
                   onChange={handleChange}
-                  className="w-full border rounded-xl p-3 outline-none"
+                  className="w-full border border-[#e4e1da] rounded-xl px-4 py-3.5 outline-none text-sm focus:border-[#5e6450] transition-colors"
                 />
               </div>
             </div>
 
-            <label className="mt-5 flex items-center gap-3">
+            <label className="mt-6 flex items-center gap-3 cursor-pointer text-sm font-medium">
               <input
                 type="checkbox"
                 name="isDefault"
                 checked={form.isDefault}
                 onChange={handleChange}
-                className="w-5 h-5"
+                className="w-4 h-4 accent-[#5e6450]"
               />
 
-              <span className="font-semibold">
-                Set as default address
-              </span>
+              Set as default address
             </label>
 
-            <button
-              type="submit"
-              disabled={saving}
-              className="mt-7 w-full bg-black text-white py-4 rounded-xl font-bold disabled:opacity-50"
-            >
-              {saving
-                ? "Saving..."
-                : editingId
-                ? "Update Address"
-                : "Save Address"}
-            </button>
+            <div className="flex flex-col sm:flex-row gap-3 mt-8">
+              <button
+                type="submit"
+                disabled={saving}
+                className="flex-1 bg-[#30362c] text-white py-4 rounded-full text-sm font-semibold hover:bg-[#5e6450] transition-colors disabled:opacity-50"
+              >
+                {saving
+                  ? "Saving..."
+                  : editingId
+                  ? "Update Address"
+                  : "Save Address"}
+              </button>
+
+              <button
+                type="button"
+                onClick={resetForm}
+                className="sm:w-40 border border-[#e4e1da] py-4 rounded-full text-sm font-semibold hover:bg-[#f1efe9] transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
           </form>
         )}
 
+        {/* Address List */}
         {loading ? (
-          <div className="py-20 text-center">
-            <div className="w-12 h-12 mx-auto rounded-full border-4 border-gray-200 border-t-[#7c3aed] animate-spin" />
+          <div className="py-24 text-center">
+            <div className="w-10 h-10 mx-auto rounded-full border-4 border-[#e4e1da] border-t-[#5e6450] animate-spin" />
 
-            <p className="mt-4 font-semibold">
-              Loading addresses...
+            <p className="mt-5 text-sm text-[#77766f]">
+              Loading your addresses...
             </p>
           </div>
         ) : addresses.length === 0 ? (
-          <div className="bg-white rounded-3xl shadow p-16 text-center">
-            <FaMapMarkerAlt className="text-7xl text-gray-300 mx-auto" />
+          <div className="bg-white border border-[#e4e1da] rounded-2xl p-10 md:p-16 text-center">
+            <div className="w-20 h-20 mx-auto rounded-full bg-[#f1efe9] flex items-center justify-center text-[#5e6450] text-3xl">
+              <FaMapMarkerAlt />
+            </div>
 
-            <h2 className="text-3xl font-black mt-5">
+            <h2 className="text-3xl font-serif mt-6">
               No Saved Addresses
             </h2>
 
-            <p className="text-gray-500 mt-2">
-              Add an address to make checkout faster.
+            <p className="text-sm text-[#77766f] mt-3">
+              Add your delivery address to make your next checkout easier.
             </p>
+
+            <button
+              type="button"
+              onClick={() => {
+                setEditingId(null);
+                setForm(EMPTY_FORM);
+                setShowForm(true);
+              }}
+              className="mt-7 bg-[#30362c] text-white px-7 py-3 rounded-full text-sm font-semibold hover:bg-[#5e6450] transition-colors"
+            >
+              Add Your First Address
+            </button>
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 gap-6">
-            {addresses.map((address) => (
-              <div
-                key={address._id}
-                className={`bg-white rounded-3xl p-6 shadow-lg border-2 ${
-                  address.isDefault
-                    ? "border-[#7c3aed]"
-                    : "border-transparent"
-                }`}
-              >
-                <div className="flex justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-full bg-purple-100 text-[#7c3aed] flex items-center justify-center">
-                      <FaHome />
+          <>
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-xl font-serif">
+                Saved Addresses
+              </h2>
+
+              <span className="text-xs text-[#77766f]">
+                {addresses.length} {addresses.length === 1 ? "Address" : "Addresses"}
+              </span>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-5">
+              {addresses.map((address) => (
+                <div
+                  key={address._id}
+                  className={`bg-white rounded-2xl p-6 border transition-all duration-300 hover:shadow-md ${
+                    address.isDefault
+                      ? "border-[#8c967d]"
+                      : "border-[#e4e1da]"
+                  }`}
+                >
+                  {/* Card Header */}
+                  <div className="flex justify-between items-start gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-11 h-11 shrink-0 rounded-full bg-[#f1efe9] text-[#5e6450] flex items-center justify-center">
+                        {getAddressIcon(address.addressType)}
+                      </div>
+
+                      <div>
+                        <h3 className="font-semibold text-lg">
+                          {address.addressType}
+                        </h3>
+
+                        {address.isDefault && (
+                          <span className="inline-block mt-1 text-[10px] uppercase tracking-wider font-bold text-[#5e6450] bg-[#edf1e9] px-2.5 py-1 rounded-full">
+                            Default Address
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    <div>
-                      <h3 className="font-black text-xl">
-                        {address.addressType}
-                      </h3>
-
-                      {address.isDefault && (
-                        <span className="text-xs font-bold text-[#7c3aed]">
-                          Default Address
-                        </span>
-                      )}
-                    </div>
+                    {address.isDefault && (
+                      <FaCheck className="text-[#5e6450] mt-2" />
+                    )}
                   </div>
-                </div>
 
-                <div className="mt-5 text-gray-700 leading-7">
-                  <p className="font-black text-gray-900">
-                    {address.fullName}
-                  </p>
+                  {/* Address Information */}
+                  <div className="mt-6 text-sm text-[#77766f] leading-7">
+                    <p className="font-semibold text-[#30362c] text-base">
+                      {address.fullName}
+                    </p>
 
-                  <p>{address.phone}</p>
+                    <p>{address.phone}</p>
 
-                  <p>
-                    {address.house}
-                    {address.area ? `, ${address.area}` : ""}
-                  </p>
+                    <p>
+                      {address.house}
+                      {address.area ? `, ${address.area}` : ""}
+                    </p>
 
-                  {address.landmark && (
-                    <p>Landmark: {address.landmark}</p>
-                  )}
+                    {address.landmark && (
+                      <p>Landmark: {address.landmark}</p>
+                    )}
 
-                  <p>
-                    {address.city}, {address.state} -{" "}
-                    {address.pincode}
-                  </p>
+                    <p>
+                      {address.city}, {address.state} - {address.pincode}
+                    </p>
 
-                  <p>{address.country}</p>
-                </div>
+                    <p>{address.country}</p>
+                  </div>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
-                  {!address.isDefault && (
+                  {/* Actions */}
+                  <div className="grid grid-cols-2 gap-2 mt-6 pt-5 border-t border-[#e4e1da]">
+                    {!address.isDefault && (
+                      <button
+                        type="button"
+                        onClick={() => setDefaultAddress(address._id)}
+                        disabled={busyId === address._id}
+                        className="flex items-center justify-center gap-2 border border-[#e4e1da] py-3 rounded-full text-xs font-semibold hover:bg-[#f1efe9] transition-colors disabled:opacity-50"
+                      >
+                        <FaCheck />
+                        Set Default
+                      </button>
+                    )}
+
                     <button
                       type="button"
-                      onClick={() =>
-                        setDefaultAddress(address._id)
-                      }
+                      onClick={() => startEditing(address)}
+                      className="flex items-center justify-center gap-2 border border-[#e4e1da] py-3 rounded-full text-xs font-semibold hover:bg-[#f1efe9] transition-colors"
+                    >
+                      <FaEdit />
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => deleteAddress(address._id)}
                       disabled={busyId === address._id}
-                      className="flex items-center justify-center gap-2 border py-3 rounded-xl font-bold hover:bg-gray-100 disabled:opacity-50"
+                      className="flex items-center justify-center gap-2 border border-[#eadbd5] text-[#a66b4f] py-3 rounded-full text-xs font-semibold hover:bg-[#a66b4f] hover:text-white transition-colors disabled:opacity-50"
+                    >
+                      <FaTrash />
+                      Delete
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedAddress(address);
+                        navigate("/checkout");
+                      }}
+                      className="flex items-center justify-center gap-2 bg-[#30362c] text-white py-3 rounded-full text-xs font-semibold hover:bg-[#5e6450] transition-colors"
                     >
                       <FaCheck />
-                      Set Default
+                      Deliver Here
                     </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => startEditing(address)}
-                    className="flex items-center justify-center gap-2 border py-3 rounded-xl font-bold hover:bg-gray-100"
-                  >
-                    <FaEdit />
-                    Edit
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      deleteAddress(address._id)
-                    }
-                    disabled={busyId === address._id}
-                    className="flex items-center justify-center gap-2 bg-red-50 text-red-600 py-3 rounded-xl font-bold hover:bg-red-600 hover:text-white disabled:opacity-50"
-                  >
-                    <FaTrash />
-                    Delete
-                  </button>
-
-                  <button
-  type="button"
-  onClick={() => {
-    setSelectedAddress(address);
-    navigate("/checkout");
-  }}
-  className="flex items-center justify-center gap-2 bg-[#7c3aed] text-white py-3 rounded-xl font-bold hover:bg-[#6d28d9]"
->
-  <FaCheck />
-  Deliver Here
-</button>
-
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </>
         )}
 
-        <div className="mt-8 text-center">
+        {/* Back to Cart */}
+        <div className="mt-10 text-center">
           <Link
             to="/cart"
-            className="inline-block bg-[#7c3aed] text-white px-8 py-3 rounded-xl font-bold"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#5e6450] hover:text-[#a66b4f] transition-colors"
           >
-            Go to Cart
+            <FaArrowLeft />
+            Back to Cart
           </Link>
         </div>
       </div>
@@ -771,7 +829,7 @@ function AddressInput({
 }) {
   return (
     <div>
-      <label className="block font-bold mb-2">
+      <label className="block text-sm font-semibold mb-2 text-[#30362c]">
         {label}
       </label>
 
@@ -782,7 +840,7 @@ function AddressInput({
         onChange={onChange}
         required={required}
         maxLength={maxLength}
-        className="w-full border rounded-xl p-3 outline-none focus:border-[#7c3aed]"
+        className="w-full border border-[#e4e1da] rounded-xl px-4 py-3.5 outline-none text-sm focus:border-[#5e6450] transition-colors"
       />
     </div>
   );

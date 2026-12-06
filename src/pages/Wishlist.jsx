@@ -1,5 +1,5 @@
-import { FaHeart, FaTrash } from "react-icons/fa";
 
+import { FaHeart, FaTrash, FaShoppingBag, FaArrowRight } from "react-icons/fa";
 import { Link } from "react-router-dom";
 
 import { useWishlist } from "../WishlistContext";
@@ -7,11 +7,7 @@ import { useCart } from "../CartContext";
 import Navbar from "../components/Navbar";
 
 export default function Wishlist() {
-  const {
-    wishlistItems,
-    removeFromWishlist,
-  } = useWishlist();
-
+  const { wishlistItems, removeFromWishlist } = useWishlist();
   const { addToCart } = useCart();
 
   const getWishlistPrice = (item) => {
@@ -27,6 +23,15 @@ export default function Wishlist() {
       item.originalPrice ||
         item.colors?.[0]?.sizes?.[0]?.originalPrice ||
         0
+    );
+  };
+
+  const getWishlistImage = (item) => {
+    return (
+      item.images?.[0]?.url ||
+      item.images?.[0] ||
+      item.image ||
+      "https://via.placeholder.com/500x500?text=No+Image"
     );
   };
 
@@ -59,223 +64,191 @@ export default function Wishlist() {
   };
 
   return (
-
-    <div className="min-h-screen bg-gray-100">
-
-      {/* NAVBAR */}
-
+    <div className="min-h-screen bg-[#faf9f6]">
       <Navbar variant="page" />
 
-      {/* PAGE CONTENT */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
 
-      <div className="px-8 py-14">
-
-        {/* HEADING */}
-
-        <div className="flex items-center justify-between mb-14">
-
+        {/* Page Heading */}
+        <section className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-10 sm:mb-12">
           <div>
+            <p className="text-xs uppercase tracking-[0.25em] text-[#8a897f] mb-3">
+              Your Personal Collection
+            </p>
 
-            <h1 className="text-5xl font-black text-[#7c3aed]">
-              MY WISHLIST
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-normal font-serif text-[#30362c]">
+              My Wishlist
             </h1>
 
-            <p className="text-gray-500 mt-3 text-lg">
-              Your saved favourite products
+            <p className="text-sm sm:text-base text-[#77766f] mt-4">
+              A collection of things you love, saved for later.
             </p>
-
           </div>
 
-          <Link to="/">
-
-            <button className="bg-black text-white px-7 py-3 rounded-full hover:bg-gray-800 transition">
-
-              Continue Shopping
-
-            </button>
-
+          <Link
+            to="/"
+            className="inline-flex items-center justify-center gap-3 bg-[#30362c] text-white px-7 py-3.5 rounded-full text-xs uppercase tracking-wider font-semibold hover:bg-[#5e6450] transition"
+          >
+            Continue Shopping
+            <FaArrowRight />
           </Link>
+        </section>
 
-        </div>
-
-        {/* EMPTY STATE */}
-
+        {/* Empty Wishlist */}
         {wishlistItems.length === 0 ? (
+          <div className="bg-white border border-[#e4e1da] rounded-2xl px-5 py-16 sm:py-20 text-center">
+            <div className="w-24 h-24 mx-auto rounded-full bg-[#f1efe9] flex items-center justify-center">
+              <FaHeart className="text-4xl text-[#a66b4f]" />
+            </div>
 
-          <div className="bg-white rounded-[35px] p-16 text-center shadow-lg">
+            <p className="text-xs uppercase tracking-[0.2em] text-[#8a897f] mt-7">
+              Your Collection
+            </p>
 
-            <FaHeart className="text-7xl mx-auto text-red-400 mb-6" />
-
-            <h2 className="text-3xl font-bold mb-4">
-              Wishlist is Empty
+            <h2 className="text-3xl sm:text-4xl font-serif text-[#30362c] mt-3">
+              Your Wishlist is Empty
             </h2>
 
-            <p className="text-gray-500 text-lg">
-              Save your favourite products here.
+            <p className="text-sm text-[#77766f] mt-4 max-w-md mx-auto leading-6">
+              You haven't saved any favourites yet. Explore our collection
+              and save the pieces you love.
             </p>
 
-            <Link to="/">
-
-              <button className="mt-8 bg-[#7c3aed] text-white px-8 py-4 rounded-full hover:bg-[#6d28d9] transition font-semibold">
-
-                Explore Products
-
-              </button>
-
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 mt-8 bg-[#30362c] text-white px-8 py-3.5 rounded-full text-xs uppercase tracking-wider font-semibold hover:bg-[#5e6450] transition"
+            >
+              <FaShoppingBag />
+              Explore Products
             </Link>
-
           </div>
-
         ) : (
-
           <>
+            {/* Wishlist Count */}
+            <div className="flex items-center justify-between border-b border-[#e4e1da] pb-5 mb-7">
+              <div>
+                <h2 className="text-2xl font-serif text-[#30362c]">
+                  Saved Favourites
+                </h2>
 
-            {/* TOTAL ITEMS */}
+                <p className="text-xs text-[#8a897f] mt-1">
+                  Your selected products
+                </p>
+              </div>
 
-            <div className="mb-10">
-
-              <p className="text-lg text-gray-600">
-
-                Total Items:
-
-                <span className="font-bold text-black ml-2">
-
+              <p className="text-sm text-[#77766f]">
+                <span className="font-semibold text-[#30362c]">
                   {wishlistItems.length}
-
-                </span>
-
+                </span>{" "}
+                {wishlistItems.length === 1 ? "Item" : "Items"}
               </p>
-
             </div>
 
-            {/* PRODUCTS GRID */}
-
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-8">
-
+            {/* Product Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 pb-12">
               {wishlistItems.map((item) => (
-
                 <div
-                  key={item._id}
-                  className="bg-white rounded-2xl sm:rounded-[30px] shadow-xl overflow-hidden group hover:shadow-2xl transition duration-300"
+                  key={item._id || item.id}
+                  className="group bg-white border border-[#e4e1da] rounded-xl sm:rounded-2xl overflow-hidden hover:shadow-lg hover:-translate-y-1 transition duration-300"
                 >
+                  {/* Product Image */}
+                  <div className="relative overflow-hidden bg-[#f1efe9]">
+                    <Link to={`/product/${item._id || item.id}`}>
+                      <img
+                        src={getWishlistImage(item)}
+                        alt={item.title || item.name || "Product"}
+                        className="w-full h-[155px] sm:h-[250px] lg:h-[280px] object-cover group-hover:scale-105 transition duration-500"
+                        onError={(event) => {
+                          event.currentTarget.src =
+                            "https://via.placeholder.com/500x500?text=No+Image";
+                        }}
+                      />
+                    </Link>
 
-                  {/* IMAGE */}
-
-                  <div className="relative overflow-hidden">
-
-                    <img
-                      src={item.images?.[0] || item.image}
-                      alt={item.title || item.name}
-                      className="h-[150px] sm:h-[350px] w-full object-cover group-hover:scale-105 duration-500"
-                    />
-
-                    {/* REMOVE BUTTON */}
-
-                    <button
-                     onClick={() =>
-                      removeFromWishlist(item._id || item.id)
-                  }
-                      className="absolute top-2 right-2 sm:top-4 sm:right-4 bg-white w-8 h-8 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shadow-lg hover:bg-red-500 hover:text-white transition text-xs sm:text-base"
-                    >
-
-                      <FaTrash />
-
-                    </button>
-
-                  </div>
-
-                  {/* CONTENT */}
-
-                  <div className="p-2.5 sm:p-5">
-
-                    <div className="flex items-start justify-between gap-2 sm:gap-3">
-
-                      <div className="min-w-0">
-
-                        <h3 className="font-bold text-xs sm:text-xl line-clamp-2">
-                          {item.title || item.name}
-                        </h3>
-
-                        <p className="text-gray-500 text-[10px] sm:text-sm mt-1">
-                          {item.category}
-                        </p>
-
-                        {item.selectedSize && (
-
-                          <p className="text-[10px] sm:text-sm text-gray-400 mt-1">
-
-                            Size: {item.selectedSize}
-
-                          </p>
-
-                        )}
-
-                      </div>
-
-                      <FaHeart className="text-red-500 text-sm sm:text-xl flex-shrink-0" />
-
+                    {/* Wishlist Heart */}
+                    <div className="absolute top-2.5 left-2.5 sm:top-4 sm:left-4 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/95 flex items-center justify-center shadow-sm">
+                      <FaHeart className="text-[#a66b4f] text-sm" />
                     </div>
 
-                    {/* PRICE */}
+                    {/* Remove Icon */}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        removeFromWishlist(item._id || item.id)
+                      }
+                      aria-label="Remove from wishlist"
+                      className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/95 text-[#77766f] flex items-center justify-center shadow-sm hover:bg-[#a66b4f] hover:text-white transition"
+                    >
+                      <FaTrash className="text-xs sm:text-sm" />
+                    </button>
+                  </div>
 
-                    <p className="text-[#7c3aed] font-black text-sm sm:text-2xl mt-2 sm:mt-4">
-
-                      ₹{getWishlistPrice(item)}
-
+                  {/* Product Information */}
+                  <div className="p-3 sm:p-5">
+                    <p className="text-[10px] sm:text-xs uppercase tracking-wider text-[#8a897f] truncate">
+                      {item.brand || item.category || "OGY Collection"}
                     </p>
 
-                    {getWishlistOriginalPrice(item) > 0 && (
+                    <Link to={`/product/${item._id || item.id}`}>
+                      <h3 className="font-semibold text-sm sm:text-base text-[#30362c] mt-2 line-clamp-2 hover:text-[#5e6450] transition min-h-[40px]">
+                        {item.title || item.name}
+                      </h3>
+                    </Link>
 
-                      <p className="text-gray-400 line-through text-[10px] sm:text-base">
-
-                        ₹{getWishlistOriginalPrice(item)}
-
+                    {item.selectedSize && (
+                      <p className="text-[10px] sm:text-xs text-[#8a897f] mt-2">
+                        Size: {item.selectedSize}
                       </p>
-
                     )}
 
-                    {/* BUTTONS */}
+                    {item.selectedColor && (
+                      <p className="text-[10px] sm:text-xs text-[#8a897f] mt-1 truncate">
+                        Colour: {item.selectedColor}
+                      </p>
+                    )}
 
-                    <div className="flex flex-col gap-1.5 sm:gap-3 mt-3 sm:mt-6">
+                    {/* Price */}
+                    <div className="flex flex-wrap items-center gap-2 mt-3">
+                      <span className="text-base sm:text-xl font-semibold text-[#30362c]">
+                        ₹{getWishlistPrice(item)}
+                      </span>
 
-                      <button
-                        onClick={() => handleAddToCart(item)}
-                        className="w-full bg-black text-white text-xs sm:text-base py-2 sm:py-3 rounded-lg sm:rounded-2xl hover:bg-gray-800 transition font-semibold"
-                      >
-
-                        Add To Cart
-
-                      </button>
-
-                      <button
-                        onClick={() =>
-                          removeFromWishlist(item._id)
-                        }
-                        className="w-full border border-red-500 text-red-500 text-xs sm:text-base py-2 sm:py-3 rounded-lg sm:rounded-2xl hover:bg-red-500 hover:text-white transition font-semibold"
-                      >
-
-                        Remove
-
-                      </button>
-
+                      {getWishlistOriginalPrice(item) > 0 &&
+                        getWishlistOriginalPrice(item) >
+                          getWishlistPrice(item) && (
+                          <span className="text-[10px] sm:text-sm text-[#99978e] line-through">
+                            ₹{getWishlistOriginalPrice(item)}
+                          </span>
+                        )}
                     </div>
 
+                    {/* Actions */}
+                    <div className="flex flex-col gap-2 mt-4">
+                      <button
+                        type="button"
+                        onClick={() => handleAddToCart(item)}
+                        className="w-full bg-[#30362c] text-white text-[10px] sm:text-xs uppercase tracking-wider font-semibold py-3 rounded-full hover:bg-[#5e6450] transition"
+                      >
+                        Add To Cart
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          removeFromWishlist(item._id || item.id)
+                        }
+                        className="w-full border border-[#e4e1da] text-[#77766f] text-[10px] sm:text-xs uppercase tracking-wider font-semibold py-3 rounded-full hover:border-[#a66b4f] hover:text-[#a66b4f] transition"
+                      >
+                        Remove
+                      </button>
+                    </div>
                   </div>
-
                 </div>
-
               ))}
-
             </div>
-
           </>
-
         )}
-
-      </div>
-
+      </main>
     </div>
-
   );
-
 }

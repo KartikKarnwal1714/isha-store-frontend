@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import {
   FaCreditCard,
@@ -20,105 +21,93 @@ export default function CardSection({
     return numbers.replace(/(.{4})/g, "$1 ").trim();
   };
 
+  const inputStyle =
+    "w-full rounded-xl border border-[#e4e1da] bg-[#faf9f6] px-4 py-3.5 text-sm text-[#30362c] outline-none transition placeholder:text-[#aaa69c] focus:border-[#5e6450] focus:ring-2 focus:ring-[#e9e9df]";
+
+  const labelStyle =
+    "mb-2 block text-sm font-semibold text-[#30362c]";
+
   return (
-    <div className="bg-white rounded-3xl border border-gray-200 shadow-sm p-6">
-
+    <div className="rounded-3xl border border-[#e4e1da] bg-white p-5 shadow-sm sm:p-7">
       {/* Header */}
+      <div className="mb-7">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#a66b4f]">
+          Payment method
+        </p>
 
-      <div className="mb-6">
-
-        <h2 className="text-2xl font-bold">
+        <h2 className="font-serif text-2xl text-[#30362c] sm:text-3xl">
           Credit / Debit Card
         </h2>
 
-        <p className="text-gray-500 mt-2">
+        <p className="mt-2 text-sm text-[#77766f]">
           Pay securely using your card.
         </p>
-
       </div>
 
       {/* Saved Card */}
-
       <button
         type="button"
         onClick={() => setSelectedPayment("saved-card")}
-        className={`w-full border-2 rounded-2xl p-5 mb-6 transition ${
+        className={`w-full rounded-2xl border-2 p-4 text-left transition-all duration-300 sm:p-5 ${
           selectedPayment === "saved-card"
-            ? "border-indigo-600 bg-indigo-50"
-            : "border-gray-200"
+            ? "border-[#5e6450] bg-[#f1efe9]"
+            : "border-[#e4e1da] bg-white hover:border-[#b8b8a8]"
         }`}
       >
-
-        <div className="flex justify-between items-center">
-
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#e9e9df]">
+              <FaCreditCard className="text-xl text-[#5e6450]" />
+            </div>
 
-            <FaCreditCard className="text-3xl text-indigo-600" />
-
-            <div className="text-left">
-
-              <h3 className="font-bold">
+            <div>
+              <h3 className="font-semibold text-[#30362c]">
                 Visa ending in 4821
               </h3>
 
-              <p className="text-gray-500 text-sm">
+              <p className="mt-1 text-sm text-[#77766f]">
                 Expires 08/29
               </p>
-
             </div>
-
           </div>
 
           {selectedPayment === "saved-card" && (
-            <FaCheckCircle className="text-green-600 text-2xl" />
+            <FaCheckCircle className="shrink-0 text-xl text-[#5e6450]" />
           )}
-
         </div>
-
       </button>
 
       {/* Divider */}
+      <div className="my-8 flex items-center gap-3">
+        <div className="h-px flex-1 bg-[#e4e1da]" />
 
-      <div className="flex items-center my-8">
-
-        <div className="flex-1 h-px bg-gray-300"></div>
-
-        <span className="px-4 text-gray-400 font-semibold">
+        <span className="text-center text-[10px] font-semibold tracking-[0.15em] text-[#99968c] sm:text-xs">
           OR PAY WITH NEW CARD
         </span>
 
-        <div className="flex-1 h-px bg-gray-300"></div>
-
+        <div className="h-px flex-1 bg-[#e4e1da]" />
       </div>
 
       {/* Card Number */}
-
       <div className="mb-5">
-
-        <label className="block font-semibold mb-2">
-          Card Number
-        </label>
+        <label className={labelStyle}>Card Number</label>
 
         <input
           type="text"
+          inputMode="numeric"
           placeholder="1234 5678 9012 3456"
           value={cardNumber}
           onChange={(e) => {
             setCardNumber(formatCardNumber(e.target.value));
             setSelectedPayment("new-card");
           }}
-          className="w-full border rounded-xl px-4 py-4 outline-none focus:border-indigo-600"
+          className={inputStyle}
         />
-
       </div>
 
       {/* Card Holder */}
-
       <div className="mb-5">
-
-        <label className="block font-semibold mb-2">
-          Card Holder Name
-        </label>
+        <label className={labelStyle}>Card Holder Name</label>
 
         <input
           type="text"
@@ -128,20 +117,14 @@ export default function CardSection({
             setCardName(e.target.value);
             setSelectedPayment("new-card");
           }}
-          className="w-full border rounded-xl px-4 py-4 outline-none focus:border-indigo-600"
+          className={inputStyle}
         />
-
       </div>
 
       {/* Expiry + CVV */}
-
-      <div className="grid grid-cols-2 gap-4 mb-5">
-
+      <div className="mb-6 grid grid-cols-2 gap-4">
         <div>
-
-          <label className="block font-semibold mb-2">
-            Expiry
-          </label>
+          <label className={labelStyle}>Expiry</label>
 
           <input
             type="text"
@@ -151,19 +134,16 @@ export default function CardSection({
               setExpiry(e.target.value);
               setSelectedPayment("new-card");
             }}
-            className="w-full border rounded-xl px-4 py-4 outline-none focus:border-indigo-600"
+            className={inputStyle}
           />
-
         </div>
 
         <div>
-
-          <label className="block font-semibold mb-2">
-            CVV
-          </label>
+          <label className={labelStyle}>CVV</label>
 
           <input
             type="password"
+            inputMode="numeric"
             maxLength={3}
             placeholder="***"
             value={cvv}
@@ -171,50 +151,39 @@ export default function CardSection({
               setCvv(e.target.value);
               setSelectedPayment("new-card");
             }}
-            className="w-full border rounded-xl px-4 py-4 outline-none focus:border-indigo-600"
+            className={inputStyle}
           />
-
         </div>
-
       </div>
 
       {/* Save Card */}
-
-      <label className="flex items-center gap-3 mb-6">
-
+      <label className="mb-6 flex cursor-pointer items-center gap-3">
         <input
           type="checkbox"
           checked={saveCard}
           onChange={() => setSaveCard(!saveCard)}
-          className="w-5 h-5"
+          className="h-4 w-4 accent-[#5e6450]"
         />
 
-        <span className="font-medium">
+        <span className="text-sm font-medium text-[#55564d]">
           Save this card for future payments
         </span>
-
       </label>
 
       {/* Security */}
-
-      <div className="bg-green-50 border border-green-200 rounded-2xl p-4 flex gap-3">
-
-        <FaLock className="text-green-600 mt-1" />
+      <div className="flex gap-3 rounded-2xl border border-[#dfe2d5] bg-[#f1f2eb] p-4">
+        <FaLock className="mt-1 shrink-0 text-[#5e6450]" />
 
         <div>
-
-          <h4 className="font-bold text-green-700">
+          <h4 className="text-sm font-semibold text-[#30362c]">
             Secure Payment
           </h4>
 
-          <p className="text-sm text-gray-600">
+          <p className="mt-1 text-sm leading-relaxed text-[#77766f]">
             Your card details are encrypted and never stored on our servers.
           </p>
-
         </div>
-
       </div>
-
     </div>
   );
 }

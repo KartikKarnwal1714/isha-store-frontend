@@ -1,3 +1,4 @@
+
 import {
   FaWallet,
   FaCheckCircle,
@@ -48,117 +49,110 @@ export default function WalletSection({
   ];
 
   return (
-    <div className="bg-white rounded-3xl border border-gray-200 shadow-sm p-6">
+    <div className="rounded-3xl border border-[#e4e1da] bg-white p-5 shadow-sm sm:p-7">
 
       {/* Header */}
+      <div className="mb-7">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#a66b4f]">
+          Flexible payment options
+        </p>
 
-      <div className="mb-6">
-
-        <h2 className="text-2xl font-bold">
+        <h2 className="mt-3 font-serif text-2xl text-[#30362c] sm:text-3xl">
           Wallets & Gift Cards
         </h2>
 
-        <p className="text-gray-500 mt-2">
-          Choose your preferred wallet to complete the payment.
+        <p className="mt-2 text-sm leading-6 text-[#77766f]">
+          Choose your preferred wallet to complete your purchase.
         </p>
-
       </div>
 
       {/* Wallet List */}
-
-      <div className="grid md:grid-cols-2 gap-4">
-
+      <div className="grid gap-4 sm:grid-cols-2">
         {wallets.map((wallet) => (
-
           <button
             key={wallet.id}
             type="button"
-            onClick={() =>
-              setSelectedPayment(wallet.id)
-            }
-            className={`border-2 rounded-2xl p-5 transition-all hover:shadow-md ${
+            onClick={() => setSelectedPayment(wallet.id)}
+            className={`relative rounded-2xl border p-5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm ${
               selectedPayment === wallet.id
-                ? "border-indigo-600 bg-indigo-50"
-                : "border-gray-200"
+                ? "border-[#5e6450] bg-[#f1f2eb] ring-1 ring-[#5e6450]"
+                : "border-[#e4e1da] bg-[#faf9f6] hover:border-[#b8bba9]"
             }`}
           >
-
-            <div className="flex items-center">
-
-              <div className="text-4xl">
-
+            <div className="flex items-center gap-4">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white text-3xl shadow-sm">
                 {wallet.logo}
-
               </div>
 
-              <div className="ml-4 text-left">
-
-                <h3 className="font-bold text-lg">
+              <div className="min-w-0 flex-1">
+                <h3 className="font-semibold text-[#30362c]">
                   {wallet.name}
                 </h3>
 
-                <p className="text-sm text-green-600 font-medium">
+                <p className="mt-1 text-xs font-medium text-[#5e6450]">
                   {wallet.cashback}
                 </p>
-
               </div>
 
-              <div className="ml-auto">
-
-                {selectedPayment === wallet.id && (
-                  <FaCheckCircle className="text-green-600 text-2xl" />
-                )}
-
-              </div>
-
+              {selectedPayment === wallet.id && (
+                <FaCheckCircle className="shrink-0 text-xl text-[#5e6450]" />
+              )}
             </div>
-
           </button>
-
         ))}
-
       </div>
 
       {/* Wallet Benefits */}
-
-      <div className="mt-8 bg-yellow-50 border border-yellow-200 rounded-2xl p-5 flex gap-4">
-
-        <FaGift className="text-yellow-500 text-2xl mt-1" />
+      <div className="mt-8 flex gap-4 rounded-2xl border border-[#e8dfd2] bg-[#faf6ef] p-5">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#eee4d7]">
+          <FaGift className="text-xl text-[#a66b4f]" />
+        </div>
 
         <div>
-
-          <h4 className="font-bold text-yellow-700">
+          <h4 className="font-semibold text-[#30362c]">
             Wallet Offers
           </h4>
 
-          <p className="text-sm text-gray-600 mt-1">
-            Cashback and rewards are subject to wallet provider terms and may vary by offer.
+          <p className="mt-2 text-sm leading-6 text-[#77766f]">
+            Cashback and rewards are subject to wallet provider terms
+            and may vary by offer.
           </p>
-
         </div>
-
       </div>
 
       {/* Security */}
-
-      <div className="mt-5 bg-blue-50 border border-blue-200 rounded-2xl p-5 flex gap-4">
-
-        <FaWallet className="text-blue-600 text-2xl mt-1" />
+      <div className="mt-4 flex gap-4 rounded-2xl border border-[#dfe2d5] bg-[#f1f2eb] p-5">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e5e8dc]">
+          <FaWallet className="text-xl text-[#5e6450]" />
+        </div>
 
         <div>
-
-          <h4 className="font-bold text-blue-700">
+          <h4 className="font-semibold text-[#30362c]">
             Safe & Secure
           </h4>
 
-          <p className="text-sm text-gray-600 mt-1">
-            Your wallet payment is processed through a secure payment gateway with encrypted authentication.
+          <p className="mt-2 text-sm leading-6 text-[#77766f]">
+            Wallet payments are intended to be processed through a
+            secure payment gateway with encrypted authentication.
           </p>
-
         </div>
-
       </div>
 
+      {/* Selected Wallet */}
+      {selectedPayment && wallets.some(
+        (wallet) => wallet.id === selectedPayment
+      ) && (
+        <div className="mt-5 flex items-center gap-3 rounded-xl border border-[#dfe2d5] bg-[#faf9f6] p-4">
+          <FaCheckCircle className="shrink-0 text-[#5e6450]" />
+
+          <p className="text-sm text-[#5e6450]">
+            {wallets.find(
+              (wallet) => wallet.id === selectedPayment
+            )?.name}{" "}
+            selected as your payment method.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

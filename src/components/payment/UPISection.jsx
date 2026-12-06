@@ -1,4 +1,6 @@
+
 import { useState } from "react";
+
 import {
   FaGooglePay,
   FaMobileAlt,
@@ -15,7 +17,7 @@ export default function UPISection({
     {
       id: "gpay",
       name: "Google Pay",
-      icon: <FaGooglePay className="text-3xl text-blue-600" />,
+      icon: <FaGooglePay className="text-3xl text-[#4285f4]" />,
       recommended: true,
     },
     {
@@ -39,105 +41,92 @@ export default function UPISection({
   ];
 
   return (
-    <div className="bg-white rounded-3xl border border-gray-200 shadow-sm p-6">
+    <div className="rounded-3xl border border-[#e4e1da] bg-white p-5 shadow-sm sm:p-7">
 
       {/* Header */}
-
-      <div className="mb-6">
-
-        <h2 className="text-2xl font-bold">
-          Pay using UPI
-        </h2>
-
-        <p className="text-gray-500 mt-2">
-          Fast, secure and instant payment
+      <div className="mb-7">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#a66b4f]">
+          Quick & convenient
         </p>
 
+        <h2 className="mt-3 font-serif text-2xl text-[#30362c] sm:text-3xl">
+          Pay Using UPI
+        </h2>
+
+        <p className="mt-2 text-sm leading-6 text-[#77766f]">
+          Choose your preferred UPI application or enter your UPI ID.
+        </p>
       </div>
 
       {/* UPI Apps */}
-
-      <div className="grid md:grid-cols-2 gap-4">
-
+      <div className="grid gap-4 sm:grid-cols-2">
         {upiApps.map((app) => (
-
           <button
             key={app.id}
             type="button"
             onClick={() => setSelectedPayment(app.id)}
-            className={`relative border-2 rounded-2xl p-5 transition-all duration-200 hover:shadow-md ${
+            className={`relative rounded-2xl border p-5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sm ${
               selectedPayment === app.id
-                ? "border-indigo-600 bg-indigo-50"
-                : "border-gray-200 hover:border-indigo-300"
+                ? "border-[#5e6450] bg-[#f1f2eb] ring-1 ring-[#5e6450]"
+                : "border-[#e4e1da] bg-[#faf9f6] hover:border-[#b8bba9]"
             }`}
           >
-
+            {/* Recommended */}
             {app.recommended && (
-              <span className="absolute top-3 right-3 bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded-full">
+              <span className="absolute right-3 top-3 rounded-full bg-[#e9eadf] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#5e6450]">
                 Recommended
               </span>
             )}
 
             <div className="flex items-center gap-4">
-
-              <div className="text-4xl">
-                {app.icon ? app.icon : app.logo}
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm">
+                {app.icon ? (
+                  app.icon
+                ) : (
+                  <span className="text-3xl">{app.logo}</span>
+                )}
               </div>
 
-              <div className="text-left">
-
-                <h3 className="font-bold text-lg">
+              <div className="min-w-0 flex-1">
+                <h3 className="font-semibold text-[#30362c]">
                   {app.name}
                 </h3>
 
-                <p className="text-sm text-gray-500">
+                <p className="mt-1 text-xs text-[#77766f]">
                   Pay instantly
                 </p>
-
               </div>
 
-              <div className="ml-auto">
-
+              <div className="shrink-0">
                 {selectedPayment === app.id && (
-                  <FaCheckCircle className="text-green-600 text-2xl" />
+                  <FaCheckCircle className="text-xl text-[#5e6450]" />
                 )}
-
               </div>
-
             </div>
-
           </button>
-
         ))}
-
       </div>
 
       {/* Divider */}
+      <div className="my-8 flex items-center gap-4">
+        <div className="h-px flex-1 bg-[#e4e1da]" />
 
-      <div className="my-8 flex items-center">
-
-        <div className="flex-1 h-px bg-gray-300" />
-
-        <span className="px-4 text-gray-400 font-medium">
-          OR
+        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#99968c]">
+          Or pay with UPI ID
         </span>
 
-        <div className="flex-1 h-px bg-gray-300" />
-
+        <div className="h-px flex-1 bg-[#e4e1da]" />
       </div>
 
       {/* UPI ID */}
-
       <div>
-
-        <label className="block font-semibold mb-3">
-          Enter UPI ID
+        <label className="mb-3 block text-sm font-semibold text-[#30362c]">
+          Enter Your UPI ID
         </label>
 
-        <div className="flex">
-
-          <div className="bg-gray-100 px-4 flex items-center rounded-l-xl border border-r-0">
-            <FaMobileAlt className="text-indigo-600" />
+        <div className="flex overflow-hidden rounded-xl border border-[#e4e1da] bg-[#faf9f6] transition-colors focus-within:border-[#5e6450]">
+          <div className="flex items-center justify-center border-r border-[#e4e1da] bg-[#f1f2eb] px-4">
+            <FaMobileAlt className="text-lg text-[#5e6450]" />
           </div>
 
           <input
@@ -148,17 +137,27 @@ export default function UPISection({
               setUpiId(e.target.value);
               setSelectedPayment("upiId");
             }}
-            className="flex-1 border rounded-r-xl px-4 py-4 outline-none focus:border-indigo-600"
+            className="min-w-0 flex-1 bg-transparent px-4 py-4 text-sm text-[#30362c] outline-none placeholder:text-[#aaa79d]"
           />
-
         </div>
 
-        <p className="text-sm text-gray-500 mt-3">
+        <p className="mt-3 text-xs leading-5 text-[#99968c]">
           Example: 9876543210@upi
         </p>
-
       </div>
 
+      {/* Selection Information */}
+      {selectedPayment && (
+        <div className="mt-6 flex items-center gap-3 rounded-xl border border-[#dfe2d5] bg-[#f1f2eb] p-4">
+          <FaCheckCircle className="shrink-0 text-[#5e6450]" />
+
+          <p className="text-sm text-[#5e6450]">
+            {selectedPayment === "upiId"
+              ? "UPI ID payment selected."
+              : `${upiApps.find((app) => app.id === selectedPayment)?.name || "UPI"} selected.`}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+
 import {
   FaTag,
   FaGift,
@@ -12,252 +13,213 @@ export default function PriceSummary() {
   const navigate = useNavigate();
 
   const {
-  subtotal,
-  shipping,
-  tax,
-  discount,
-  grandTotal,
-  totalItems,
-  selectedAddress,
-  cartItems,
-} = useCart();
+    subtotal,
+    shipping,
+    tax,
+    discount,
+    grandTotal,
+    totalItems,
+    selectedAddress,
+    cartItems,
+  } = useCart();
 
   const platformFee = 20;
+  const finalTotal = grandTotal + platformFee;
 
-  const finalTotal =
-    grandTotal + platformFee;
+  const formatPrice = (value) =>
+    Number(value || 0).toFixed(2);
+
+  const canProceed =
+    cartItems.length > 0 && Boolean(selectedAddress);
 
   return (
     <div className="sticky top-24">
-
-      <div className="bg-white rounded-3xl shadow-sm border border-gray-200 overflow-hidden">
+      <div className="overflow-hidden rounded-3xl border border-[#e4e1da] bg-[#fffefa] shadow-sm">
 
         {/* Header */}
+        <div className="bg-[#30362c] px-6 py-7 text-white">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#c6c9b9]">
+            OGY Store
+          </p>
 
-        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6">
-
-          <h2 className="text-2xl font-bold">
+          <h2 className="mt-2 font-serif text-3xl">
             Order Summary
           </h2>
 
-          <p className="text-indigo-100 mt-2">
-            {totalItems} Item(s) in your cart
+          <p className="mt-2 text-sm text-[#d5d7cc]">
+            {totalItems} item(s) in your shopping bag
           </p>
-
         </div>
 
-        <div className="p-6">
+        <div className="p-5 sm:p-6">
 
           {/* Coupon */}
-
-          <div className="border rounded-2xl p-4 flex justify-between items-center">
-
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#e4e1da] bg-[#f7f6f1] p-4">
             <div className="flex items-center gap-3">
-
-              <FaTag className="text-indigo-600" />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#e8e9df] text-[#5e6450]">
+                <FaTag />
+              </div>
 
               <div>
-
-                <h4 className="font-semibold">
+                <h4 className="font-semibold text-[#30362c]">
                   Apply Coupon
                 </h4>
 
-                <p className="text-sm text-gray-500">
-                  Save more on this order
+                <p className="mt-1 text-xs text-[#77766f]">
+                  Save more on your order
                 </p>
-
               </div>
-
             </div>
 
-            <button className="text-indigo-600 font-semibold">
-
-              Apply
-
-            </button>
-
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#5e6450]">
+              Available
+            </span>
           </div>
 
           {/* Gift Wrap */}
-
-          <div className="border rounded-2xl p-4 flex justify-between items-center mt-4">
-
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-[#e4e1da] p-4">
             <div className="flex items-center gap-3">
-
-              <FaGift className="text-pink-500" />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#f1e9e2] text-[#a66b4f]">
+                <FaGift />
+              </div>
 
               <div>
-
-                <h4 className="font-semibold">
+                <h4 className="font-semibold text-[#30362c]">
                   Gift Wrap
                 </h4>
 
-                <p className="text-sm text-gray-500">
-                  ₹49 Extra
+                <p className="mt-1 text-xs text-[#77766f]">
+                  Gift wrapping option · ₹49
                 </p>
-
               </div>
-
             </div>
 
-            <input
-              type="checkbox"
-              className="w-5 h-5"
-            />
-
+            <span className="text-xs text-[#77766f]">
+              Optional
+            </span>
           </div>
 
           {/* Price Details */}
-
           <div className="mt-8">
-
-            <h3 className="font-bold text-xl mb-5">
+            <h3 className="font-serif text-2xl text-[#30362c]">
               Price Details
             </h3>
 
-            <div className="space-y-4">
+            <div className="mt-5 space-y-4 text-sm">
+              <div className="flex justify-between gap-3">
+                <span className="text-[#77766f]">
+                  Subtotal
+                </span>
 
-              <div className="flex justify-between">
-
-                <span>Subtotal</span>
-
-                <span>₹{subtotal}</span>
-
+                <span className="font-medium text-[#30362c]">
+                  ₹{formatPrice(subtotal)}
+                </span>
               </div>
 
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-3">
+                <span className="text-[#77766f]">
+                  Shipping
+                </span>
 
-                <span>Shipping</span>
-
-                <span className="text-green-600">
-
+                <span className="font-medium text-[#5e6450]">
                   {shipping === 0
                     ? "FREE"
-                    : `₹${shipping}`}
-
+                    : `₹${formatPrice(shipping)}`}
                 </span>
-
               </div>
 
-              <div className="flex justify-between">
-
-                <span>Platform Fee</span>
-
-                <span>
-
-                  ₹{platformFee}
-
+              <div className="flex justify-between gap-3">
+                <span className="text-[#77766f]">
+                  Platform Fee
                 </span>
 
+                <span className="font-medium text-[#30362c]">
+                  ₹{formatPrice(platformFee)}
+                </span>
               </div>
 
-              <div className="flex justify-between">
-
-                <span>GST (18%)</span>
-
-                <span>
-
-                  ₹{tax}
-
+              <div className="flex justify-between gap-3">
+                <span className="text-[#77766f]">
+                  GST (18%)
                 </span>
 
+                <span className="font-medium text-[#30362c]">
+                  ₹{formatPrice(tax)}
+                </span>
               </div>
 
-              <div className="flex justify-between text-green-600">
-
-                <span>Discount</span>
-
-                <span>
-
-                  -₹{discount}
-
+              <div className="flex justify-between gap-3">
+                <span className="text-[#77766f]">
+                  Discount
                 </span>
 
+                <span className="font-semibold text-[#5e6450]">
+                  -₹{formatPrice(discount)}
+                </span>
               </div>
-
             </div>
-
           </div>
 
-          <hr className="my-6" />
+          <div className="my-7 border-t border-dashed border-[#d8d5cc]" />
 
-          <div className="flex justify-between items-center">
-
+          {/* Final Total */}
+          <div className="flex items-center justify-between gap-3">
             <div>
-
-              <p className="text-gray-500">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#77766f]">
                 Total Amount
               </p>
 
-              <h2 className="text-4xl font-black">
-
-                ₹{finalTotal}
-
+              <h2 className="mt-2 font-serif text-3xl font-bold text-[#30362c]">
+                ₹{formatPrice(finalTotal)}
               </h2>
-
             </div>
 
-            <span className="bg-green-100 text-green-700 px-4 py-2 rounded-full font-semibold">
-
-              Saved ₹{discount}
-
-            </span>
-
+            <div className="rounded-full bg-[#e9ecdf] px-3 py-2 text-xs font-semibold text-[#5e6450]">
+              Saved ₹{formatPrice(discount)}
+            </div>
           </div>
 
           {/* Security */}
-
-          <div className="bg-green-50 rounded-2xl p-4 mt-6 flex gap-3">
-
-            <FaShieldAlt className="text-green-600 mt-1" />
+          <div className="mt-7 flex gap-3 rounded-2xl border border-[#e2e6d8] bg-[#f3f5ed] p-4">
+            <FaShieldAlt className="mt-1 shrink-0 text-lg text-[#5e6450]" />
 
             <div>
-
-              <h4 className="font-semibold">
-
+              <h4 className="text-sm font-semibold text-[#30362c]">
                 Secure Checkout
-
               </h4>
 
-              <p className="text-sm text-gray-600">
-
-                Your payment is protected using
-                industry-standard encryption.
-
+              <p className="mt-1 text-xs leading-relaxed text-[#77766f]">
+                Your order details are handled securely.
+                Shop with confidence at OGY Store.
               </p>
-
             </div>
-
           </div>
 
           {/* Payment Button */}
-
           <button
-  disabled={
-    cartItems.length === 0 || !selectedAddress
-  }
-  onClick={() => navigate("/payment")}
-  className={`w-full mt-8 py-5 rounded-2xl font-bold text-lg flex justify-center items-center gap-3 transition ${
-    cartItems.length === 0 || !selectedAddress
-      ? "bg-gray-300 cursor-not-allowed text-gray-600"
-      : "bg-indigo-600 hover:bg-indigo-700 text-white"
-  }`}
->
-  Proceed to Payment
-  <FaArrowRight />
-</button>
+            disabled={!canProceed}
+            onClick={() => navigate("/payment")}
+            className={`mt-7 flex w-full items-center justify-center gap-3 rounded-full py-4 text-sm font-semibold uppercase tracking-[0.12em] transition-all duration-300 ${
+              canProceed
+                ? "bg-[#30362c] text-white hover:bg-[#5e6450] hover:shadow-lg"
+                : "cursor-not-allowed bg-[#e5e3dc] text-[#99978e]"
+            }`}
+          >
+            Proceed to Payment
+            <FaArrowRight />
+          </button>
 
-          <p className="text-center text-gray-400 text-sm mt-5">
+          {!selectedAddress && cartItems.length > 0 && (
+            <p className="mt-3 text-center text-xs text-[#a66b4f]">
+              Please select a delivery address to continue.
+            </p>
+          )}
 
-            By continuing you agree to our
-            Terms & Conditions.
-
+          <p className="mt-5 text-center text-xs leading-relaxed text-[#99978e]">
+            By continuing, you agree to our Terms & Conditions.
           </p>
-
         </div>
-
       </div>
-
     </div>
   );
 }
