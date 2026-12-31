@@ -1,3 +1,4 @@
+import { calculateOrderTotal } from "./utils/orderTotals";
 import {
   createContext,
   useContext,
@@ -204,15 +205,7 @@ export function CartProvider({ children }) {
   const discount =
     coupon?.discount || 0;
 
-  const tax = Math.round(
-    subtotal * 0.18
-  );
-
-  const grandTotal =
-    subtotal +
-    shipping +
-    tax -
-    discount;
+  const grandTotal = calculateOrderTotal(subtotal, shipping, discount);
 
   // -----------------------------
   // Context
@@ -232,7 +225,6 @@ export function CartProvider({ children }) {
         subtotal,
         totalItems,
         shipping,
-        tax,
         discount,
         grandTotal,
 

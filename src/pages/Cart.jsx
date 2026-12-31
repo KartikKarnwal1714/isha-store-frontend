@@ -1,3 +1,4 @@
+import { calculateOrderTotal, roundMoney } from "../utils/orderTotals";
 
 import { useState, useEffect } from "react";
 import { useCart } from "../CartContext";
@@ -77,8 +78,7 @@ export default function Cart() {
   );
 
   const shipping = subtotal > 3000 ? 0 : 99;
-  const tax = subtotal * 0.18;
-  const total = subtotal + shipping + tax - discount;
+  const total = calculateOrderTotal(subtotal, shipping, discount);
 
   // FETCH AVAILABLE COUPONS
   useEffect(() => {
@@ -402,12 +402,12 @@ export default function Cart() {
           };
         }),
 
-        subtotal: Number(subtotal.toFixed(2)),
-        shipping: Number(shipping.toFixed(2)),
-        tax: Number(tax.toFixed(2)),
-        discount: Number(discount.toFixed(2)),
+        subtotal: roundMoney(subtotal),
+        shipping: roundMoney(shipping),
+        tax: 0,
+        discount: roundMoney(discount),
         couponCode: appliedCoupon || "",
-        total: Number(total.toFixed(2)),
+        total: total,
 
         paymentMethod: "COD",
         paymentStatus: "Pending",
@@ -647,13 +647,6 @@ export default function Cart() {
                 <span className="text-gray-600">Shipping</span>
                 <span className="font-medium">
                   {formatPrice(shipping)}
-                </span>
-              </div>
-
-              <div className="flex justify-between items-center">
-                <span className="text-gray-600">Tax (18%)</span>
-                <span className="font-medium">
-                  {formatPrice(tax)}
                 </span>
               </div>
 

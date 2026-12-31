@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaSearch, FaArrowRight } from "react-icons/fa";
@@ -207,18 +206,11 @@ export default function Jewellery() {
                     <div className="absolute inset-0 bg-black/5 transition group-hover:bg-black/15" />
                   </div>
 
-                  <div className="p-3 sm:p-5">
-                    <h3 className="truncate font-serif text-base text-[#30362c] sm:text-xl">
+                  <div className="flex items-center justify-between gap-2 p-3 sm:p-5">
+                    <h3 className="font-serif text-base text-[#30362c] sm:text-xl">
                       {category.name}
                     </h3>
-
-                    <div className="mt-3 flex items-center justify-between border-t border-[#e4e1da] pt-3">
-                      <span className="text-[9px] font-semibold uppercase tracking-[0.15em] text-[#5e6450] sm:text-[10px]">
-                        View Collection
-                      </span>
-
-                      <FaArrowRight className="text-xs text-[#a66b4f] transition group-hover:translate-x-1" />
-                    </div>
+                    <FaArrowRight aria-hidden="true" className="shrink-0 text-xs text-[#a66b4f] transition-transform group-hover:translate-x-1" />
                   </div>
                 </Link>
               ))}

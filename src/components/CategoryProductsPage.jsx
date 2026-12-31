@@ -1,3 +1,4 @@
+import CategoryRecommendations from "./CategoryRecommendations";
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -16,12 +17,13 @@ import Navbar from "./Navbar";
 export default function CategoryProductsPage({ category, heading }) {
   const { subCategory } = useParams();
 
-  const decodedSubCategory = decodeURIComponent(subCategory || "");
+  const decodedSubCategory = subCategory || "";
 
   // PRODUCT STATES
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
 
   // FILTER STATES
   const [search, setSearch] = useState("");
@@ -50,79 +52,44 @@ export default function CategoryProductsPage({ category, heading }) {
 
   // SEARCH DEBOUNCE
   useEffect(() => {
+    if (search.trim() === debouncedSearch) return;
     const timer = setTimeout(() => {
       setDebouncedSearch(search.trim());
       setCurrentPage(1);
     }, 500);
 
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [search, debouncedSearch]);
 
-  // FETCH PRODUCTS
-  const fetchCategoryProducts = async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const params = {
-        category,
-        subCategory: decodedSubCategory,
-        search: debouncedSearch,
-        sort,
-        page: currentPage,
-        limit: productsPerPage,
-      };
-
-      if (inStock) {
-        params.inStock = true;
-      }
-
-      if (minPrice !== "") {
-        params.minPrice = minPrice;
-      }
-
-      if (maxPrice !== "") {
-        params.maxPrice = maxPrice;
-      }
-
-      const response = await getProducts(params);
-
-      setProducts(response.data.products || []);
-
-      setTotalPages(response.data.pagination?.totalPages || 0);
-
-      setTotalProducts(
-        response.data.pagination?.totalProducts || 0
-      );
-    } catch (requestError) {
-      console.error(
-        "Men category products error:",
-        requestError.response?.data || requestError.message
-      );
-
-      setProducts([]);
-
-      setError(
-        requestError.response?.data?.message ||
-          "Products could not be loaded"
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // Cancel older queries so a previous filter cannot replace newer results.
   useEffect(() => {
-    fetchCategoryProducts();
-  }, [
-    category,
-    decodedSubCategory,
-    debouncedSearch,
-    sort,
-    inStock,
-    minPrice,
-    maxPrice,
-    currentPage,
-  ]);
+    const controller = new AbortController();
+    const { signal } = controller;
+    const params = {
+      view: "cards", category, subCategory: decodedSubCategory, search: debouncedSearch,
+      sort, page: currentPage, limit: productsPerPage,
+    };
+    if (inStock) params.inStock = true;
+    if (minPrice !== "") params.minPrice = minPrice;
+    if (maxPrice !== "") params.maxPrice = maxPrice;
+
+    setLoading(true);
+    setError("");
+    getProducts(params, signal).then(({ data }) => {
+      if (signal.aborted) return;
+      setProducts(data.products || []);
+      setTotalPages(data.pagination?.totalPages || 0);
+      setTotalProducts(data.pagination?.totalProducts || 0);
+    }).catch(requestError => {
+      if (signal.aborted) return;
+      setProducts([]);
+      setError(requestError.response?.data?.message || "Products could not be loaded");
+    }).finally(() => {
+      if (!signal.aborted) setLoading(false);
+    });
+
+    return () => controller.abort();
+  }, [category, decodedSubCategory, debouncedSearch, sort, inStock, minPrice, maxPrice, currentPage, retry]);
 
   // PRODUCT HELPERS
   const getProductImage = (product) => {
@@ -131,7 +98,7 @@ export default function CategoryProductsPage({ category, heading }) {
       product.images?.[0]?.url ||
       product.images?.[0] ||
       product.image ||
-      "https://via.placeholder.com/500x500?text=No+Image"
+      undefined
     );
   };
 
@@ -471,7 +438,7 @@ export default function CategoryProductsPage({ category, heading }) {
 
             <button
               type="button"
-              onClick={fetchCategoryProducts}
+              onClick={() => setRetry(value => value + 1)}
               className="mt-4 bg-[#30362c] px-6 py-3 text-[10px] font-medium uppercase tracking-[1.5px] text-white transition hover:bg-[#5e6450]"
             >
               Try Again
@@ -537,11 +504,11 @@ export default function CategoryProductsPage({ category, heading }) {
                       <Link to={`/product/${product._id}`}>
                         <img
                           src={getProductImage(product)}
+                          loading="lazy" decoding="async"
                           alt={product.name || "Product"}
                           className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                           onError={(event) => {
-                            event.currentTarget.src =
-                              "https://via.placeholder.com/500x500?text=No+Image";
+                            event.currentTarget.hidden = true;
                           }}
                         />
                       </Link>
@@ -646,6 +613,13 @@ export default function CategoryProductsPage({ category, heading }) {
           </>
         )}
       </section>
+      {!loading && !error && products.length > 0 && (
+        <CategoryRecommendations
+          key={JSON.stringify([category, decodedSubCategory])}
+          category={category}
+          subCategory={decodedSubCategory}
+        />
+      )}
     </div>
   );
 }

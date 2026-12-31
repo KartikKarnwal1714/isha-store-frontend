@@ -42,7 +42,6 @@ export default function PaymentSummary() {
     cartItems,
     subtotal,
     shipping,
-    tax,
     discount,
     grandTotal,
     selectedAddress,
@@ -120,7 +119,7 @@ export default function PaymentSummary() {
 
         subtotal,
         shipping,
-        tax,
+        tax: 0,
         discount,
         total: grandTotal,
 
@@ -220,17 +219,6 @@ export default function PaymentSummary() {
             </span>
           </div>
 
-          {/* GST */}
-          <div className="mb-4 flex justify-between text-sm">
-            <span className="text-[#77766f]">
-              GST
-            </span>
-
-            <span className="font-medium text-[#30362c]">
-              ₹{formatPrice(tax)}
-            </span>
-          </div>
-
           {/* Discount */}
           <div className="mb-5 flex justify-between text-sm">
             <span className="text-[#77766f]">
@@ -251,9 +239,6 @@ export default function PaymentSummary() {
                 Total Amount
               </p>
 
-              <p className="mt-1 text-xs text-[#99968c]">
-                Inclusive of applicable taxes
-              </p>
             </div>
 
             <span className="font-serif text-3xl font-semibold text-[#30362c]">

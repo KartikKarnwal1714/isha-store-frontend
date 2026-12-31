@@ -520,7 +520,7 @@ export default function PreviousOrders() {
                       <span className="text-[#77766f]">Coupon Discount</span>
                       <span className="font-medium text-[#5e6450]">
                         - ₹{Number(
-                          order.couponDiscount || 0
+                          order.discount ?? order.couponDiscount ?? 0
                         ).toLocaleString("en-IN")}
                       </span>
                     </div>
@@ -529,17 +529,19 @@ export default function PreviousOrders() {
                       <span className="text-[#77766f]">Shipping Charge</span>
                       <span className="font-medium text-[#30362c]">
                         ₹{Number(
-                          order.shippingCharge || 0
+                          order.shipping ?? order.shippingCharge ?? 0
                         ).toLocaleString("en-IN")}
                       </span>
                     </div>
 
-                    <div className="flex justify-between gap-4 text-sm">
-                      <span className="text-[#77766f]">GST</span>
-                      <span className="font-medium text-[#30362c]">
-                        ₹{Number(order.tax || 0).toLocaleString("en-IN")}
-                      </span>
-                    </div>
+                    {Number(order.tax || 0) > 0 && (
+                      <div className="flex justify-between gap-4 text-sm">
+                        <span className="text-[#77766f]">GST (original order)</span>
+                        <span className="font-medium text-[#30362c]">
+                          ₹{Number(order.tax).toLocaleString("en-IN")}
+                        </span>
+                      </div>
+                    )}
 
                     <div className="border-t border-[#e4e1da] pt-4">
                       <div className="flex justify-between gap-4">

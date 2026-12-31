@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useCart } from "../CartContext";
 import { useWishlist } from "../WishlistContext";
+import CategoryRecommendations from "../components/CategoryRecommendations";
 import ReviewSection from "../components/ReviewSection";
 import Navbar from "../components/Navbar";
 
@@ -52,9 +53,6 @@ export default function ProductDetails() {
   } = useWishlist();
 
   const [product, setProduct] = useState(null);
-  const [similarProducts, setSimilarProducts] = useState([]);
-  const [frequentlyBoughtProducts, setFrequentlyBoughtProducts] = useState([]);
-  const [frequentlyBoughtLoading, setFrequentlyBoughtLoading] = useState(true);
   const [loading, setLoading] = useState(true);
 
   const [selectedColorIndex, setSelectedColorIndex] = useState(0);
@@ -75,149 +73,43 @@ export default function ProductDetails() {
     }, 2000);
   };
 
-  const getImage = (item) => {
-    return (
-      item?.colors?.[0]?.images?.[0] ||
-      item?.images?.[0]?.url ||
-      item?.images?.[0] ||
-      item?.image ||
-      "https://via.placeholder.com/500"
-    );
-  };
-
-  const getPrice = (item) => {
-    return Number(
-      item?.colors?.[0]?.sizes?.[0]?.price || item?.price || 0
-    );
-  };
-
-  const getOriginalPrice = (item) => {
-    return Number(
-      item?.colors?.[0]?.sizes?.[0]?.originalPrice ||
-        item?.originalPrice ||
-        0
-    );
-  };
-
-  // FETCH PRODUCT AND RECOMMENDATIONS
-  const fetchProduct = async () => {
-    try {
-      setLoading(true);
-      setFrequentlyBoughtLoading(true);
-
-      const productRes = await fetch(`${API_URL}/products/${id}`);
-      const productData = await productRes.json();
-
-      if (productData.success) {
-        const foundProduct = productData.product;
-
-        setProduct(foundProduct);
-
-        const firstAvailableColorIndex = Math.max(
-          (foundProduct.colors || []).findIndex(
-            (color) => getColorStock(color) > 0
-          ),
-          0
-        );
-
-        const defaultColor =
-          foundProduct.colors?.[firstAvailableColorIndex];
-
-        setSelectedColorIndex(firstAvailableColorIndex);
-
-        setSelectedSizeIndex(
-          getFirstInStockSizeIndex(defaultColor)
-        );
-
-        setColorStartIndex(
-          firstAvailableColorIndex >= 4
-            ? firstAvailableColorIndex - 3
-            : 0
-        );
-
-        const firstImage =
-          defaultColor?.images?.[0] ||
-          foundProduct.images?.[0]?.url ||
-          foundProduct.images?.[0] ||
-          foundProduct.image ||
-          "";
-
-        setSelectedImage(firstImage);
-
-        const customer = JSON.parse(
-          localStorage.getItem("customer") || "null"
-        );
-
-        fetch(
-          `${API_URL}/products/${foundProduct._id}/view`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              userId: customer?._id || null,
-            }),
-          }
-        ).catch((viewError) => {
-          console.log("Product view tracking error:", viewError);
-        });
-
-        const recommendationRes = await fetch(
-          `${API_URL}/products/${foundProduct._id}/recommendations?limit=8`
-        );
-
-        const recommendationData = await recommendationRes.json();
-
-        if (recommendationData.success) {
-          setSimilarProducts(
-            Array.isArray(recommendationData.recommendations)
-              ? recommendationData.recommendations
-              : []
-          );
-        } else {
-          setSimilarProducts([]);
-        }
-
-        try {
-          setFrequentlyBoughtLoading(true);
-
-          const frequentlyBoughtRes = await fetch(
-            `${API_URL}/products/${foundProduct._id}/frequently-bought?limit=8`
-          );
-
-          const frequentlyBoughtData =
-            await frequentlyBoughtRes.json();
-
-          if (frequentlyBoughtData.success) {
-            setFrequentlyBoughtProducts(
-              Array.isArray(frequentlyBoughtData.products)
-                ? frequentlyBoughtData.products
-                : []
-            );
-          } else {
-            setFrequentlyBoughtProducts([]);
-          }
-        } catch (frequentlyBoughtError) {
-          console.log(
-            "Frequently bought error:",
-            frequentlyBoughtError
-          );
-
-          setFrequentlyBoughtProducts([]);
-        } finally {
-          setFrequentlyBoughtLoading(false);
-        }
-      }
-    } catch (error) {
-      console.log("Product detail error:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // Show the product as soon as its own response arrives. Related items
+  // are loaded independently, and navigation cancels stale requests.
   useEffect(() => {
-    fetchProduct();
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function loadProduct() {
+      setLoading(true);
+      setProduct(null);
+      try {
+        const response = await fetch(`${API_URL}/products/${id}`, { signal });
+        const data = await response.json();
+        if (!data.success || !data.product || signal.aborted) return;
+        const item = data.product;
+        const first = Math.max((item.colors || []).findIndex(color => getColorStock(color) > 0), 0);
+        const color = item.colors?.[first];
+        setProduct(item);
+        setSelectedColorIndex(first);
+        setSelectedSizeIndex(getFirstInStockSizeIndex(color));
+        setColorStartIndex(Math.max(0, first - 3));
+        setSelectedImage(color?.images?.[0] || item.images?.[0]?.url || item.images?.[0] || item.image || "");
+
+        let customer;
+        try { customer = JSON.parse(localStorage.getItem("customer") || "null"); }
+        catch { customer = null; }
+        fetch(`${API_URL}/products/${item._id}/view`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: customer?._id || null }),
+        }).catch(error => console.warn("Product view tracking error:", error.message));
+      } catch (error) {
+        if (!signal.aborted) console.error("Product detail error:", error.message);
+      } finally {
+        if (!signal.aborted) setLoading(false);
+      }
+    }
+    loadProduct();
+    return () => controller.abort();
   }, [id]);
 
   const selectedColor = product?.colors?.[selectedColorIndex];
@@ -387,59 +279,6 @@ export default function ProductDetails() {
     }
   };
 
-  // RECOMMENDATION PRODUCT CARD
-  const RecommendationProductCard = ({ item }) => {
-    const itemPrice = getPrice(item);
-    const itemOriginalPrice = getOriginalPrice(item);
-
-    return (
-      <Link
-        to={`/product/${item._id}`}
-        className="group min-w-[155px] overflow-hidden bg-white sm:min-w-[240px]"
-      >
-        <div className="overflow-hidden bg-[#f1efe9]">
-          <img
-            src={getImage(item)}
-            alt={item.name}
-            className="aspect-[3/4] w-full object-cover transition-transform duration-700 group-hover:scale-105"
-          />
-        </div>
-
-        <div className="pt-3">
-          <p className="text-[9px] uppercase tracking-[1.5px] text-[#88877f]">
-            {item.brand}
-          </p>
-
-          <h3 className="mt-1 line-clamp-2 text-xs font-medium leading-relaxed text-[#30362c] transition-colors group-hover:text-[#a66b4f] sm:text-sm">
-            {item.name}
-          </h3>
-
-          <div className="mt-2 flex items-center gap-2">
-            <p className="text-sm font-semibold text-[#30362c]">
-              ₹{itemPrice}
-            </p>
-
-            {itemOriginalPrice > itemPrice && (
-              <p className="text-[10px] text-[#99978e] line-through">
-                ₹{itemOriginalPrice}
-              </p>
-            )}
-          </div>
-
-          <div className="mt-2 flex items-center gap-1 text-[10px] text-[#77766f]">
-            <span className="text-[#a66b4f]">★</span>
-
-            <span className="font-semibold text-[#30362c]">
-              {Number(item.averageRating || 0).toFixed(1)}
-            </span>
-
-            <span>({item.totalReviews || 0})</span>
-          </div>
-        </div>
-      </Link>
-    );
-  };
-
   // LOADING
   if (loading) {
     return (
@@ -564,9 +403,6 @@ export default function ProductDetails() {
               )}
             </div>
 
-            <p className="mt-3 text-[10px] tracking-wide text-[#88877f]">
-              Inclusive of all taxes
-            </p>
           </div>
 
           {/* COLOUR SELECTOR */}
@@ -785,75 +621,11 @@ export default function ProductDetails() {
         </div>
       </section>
 
-      {/* FREQUENTLY BOUGHT TOGETHER */}
-      <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8 sm:py-14">
-        <div className="border-t border-[#e4e1da] pt-9 sm:pt-12">
-          <div className="mb-7">
-            <p className="text-[9px] font-medium uppercase tracking-[3px] text-[#a66b4f]">
-              Purchased Together
-            </p>
-
-            <h2 className="mt-2 font-serif text-3xl font-normal text-[#30362c] sm:text-4xl">
-              Customers Also Bought
-            </h2>
-
-            <p className="mt-2 text-xs text-[#88877f]">
-              Products commonly purchased with this item.
-            </p>
-          </div>
-
-          {frequentlyBoughtLoading ? (
-            <div className="py-12 text-center">
-              <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-[#e4e1da] border-t-[#5e6450]" />
-
-              <p className="mt-4 text-[10px] uppercase tracking-[2px] text-[#77766f]">
-                Loading recommendations...
-              </p>
-            </div>
-          ) : frequentlyBoughtProducts.length === 0 ? (
-            <p className="text-sm text-[#77766f]">
-              No frequently bought products found.
-            </p>
-          ) : (
-            <div className="flex gap-4 overflow-x-auto pb-5 sm:gap-6">
-              {frequentlyBoughtProducts.map((item) => (
-                <RecommendationProductCard
-                  key={item._id}
-                  item={item}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* SIMILAR PRODUCTS */}
-      <section className="mx-auto max-w-[1440px] px-4 pb-12 sm:px-8 sm:pb-16">
-        <div className="border-t border-[#e4e1da] pt-9 sm:pt-12">
-          <p className="text-[9px] font-medium uppercase tracking-[3px] text-[#a66b4f]">
-            Curated for You
-          </p>
-
-          <h2 className="mt-2 font-serif text-3xl font-normal text-[#30362c] sm:text-4xl">
-            You May Also Like
-          </h2>
-
-          {similarProducts.length === 0 ? (
-            <p className="mt-6 text-sm text-[#77766f]">
-              No recommendations available for this product.
-            </p>
-          ) : (
-            <div className="mt-7 flex gap-4 overflow-x-auto pb-5 sm:gap-6">
-              {similarProducts.map((item) => (
-                <RecommendationProductCard
-                  key={item._id}
-                  item={item}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+      <CategoryRecommendations
+        key={product._id}
+        productId={product._id}
+        category={product.category}
+      />
 
       {/* CUSTOMER REVIEWS */}
       <div className="border-t border-[#e4e1da]">

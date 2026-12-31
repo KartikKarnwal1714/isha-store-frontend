@@ -1,0 +1,56 @@
+/* The right-side editorial mosaic only. Each area is a complete rectangle. */
+.hero-mosaic {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+}
+.hero-mosaic-8 {
+  grid-template-areas:
+    "t0 t0 t1 t2"
+    "t0 t0 t1 t3"
+    "t4 t5 t5 t6"
+    "t4 t7 t7 t6";
+}
+.hero-mosaic-8.hero-mosaic-slide-2 {
+  grid-template-areas:
+    "t0 t1 t2 t2"
+    "t3 t1 t2 t2"
+    "t4 t4 t5 t6"
+    "t7 t7 t5 t6";
+}
+.hero-mosaic-6 {
+  grid-template-areas:
+    "t0 t0 t1 t2"
+    "t0 t0 t1 t2"
+    "t3 t3 t4 t4"
+    "t3 t3 t5 t5";
+}
+.hero-mosaic-6.hero-mosaic-slide-3 {
+  grid-template-areas:
+    "t0 t1 t2 t2"
+    "t0 t1 t2 t2"
+    "t3 t3 t4 t4"
+    "t5 t5 t4 t4";
+}
+.hero-mosaic-7 { grid-template-areas: "t0 t0 t1 t2" "t0 t0 t1 t3" "t4 t4 t5 t5" "t4 t4 t6 t6"; }
+.hero-mosaic-5 { grid-template-areas: "t0 t0 t1 t2" "t0 t0 t1 t2" "t0 t0 t3 t4" "t0 t0 t3 t4"; }
+.hero-mosaic-4 { grid-template-areas: "t0 t0 t1 t1" "t0 t0 t1 t1" "t2 t2 t3 t3" "t2 t2 t3 t3"; }
+.hero-mosaic-3 { grid-template-areas: "t0 t0 t1 t1" "t0 t0 t1 t1" "t0 t0 t2 t2" "t0 t0 t2 t2"; }
+.hero-mosaic-2 { grid-template-areas: "t0 t0 t1 t1" "t0 t0 t1 t1" "t0 t0 t1 t1" "t0 t0 t1 t1"; }
+.hero-mosaic-1 { grid-template-areas: "t0 t0 t0 t0" "t0 t0 t0 t0" "t0 t0 t0 t0" "t0 t0 t0 t0"; }
+@media (max-width: 639px) {
+  .hero-mosaic {grid-template-columns: repeat(3,minmax(0,1fr));}
+  .hero-mosaic-8, .hero-mosaic-8.hero-mosaic-slide-2 {
+    grid-template-areas: "t0 t0 t1" "t0 t0 t2" "t3 t4 t5" "t6 t6 t7";
+  }
+  .hero-mosaic-8.hero-mosaic-slide-2 {grid-template-areas: "t0 t1 t1" "t2 t1 t1" "t3 t4 t5" "t6 t7 t7";}
+  .hero-mosaic-6, .hero-mosaic-6.hero-mosaic-slide-3 {
+    grid-template-areas: "t0 t0 t1" "t0 t0 t1" "t2 t3 t4" "t2 t5 t5";
+  }
+  .hero-mosaic-6.hero-mosaic-slide-3 {grid-template-areas: "t0 t1 t1" "t0 t1 t1" "t2 t3 t4" "t5 t5 t4";}
+  .hero-mosaic-7 {grid-template-areas: "t0 t0 t1" "t0 t0 t2" "t3 t4 t5" "t3 t6 t6";}
+  .hero-mosaic-5 {grid-template-areas: "t0 t0 t1" "t0 t0 t1" "t2 t3 t3" "t2 t4 t4";}
+  .hero-mosaic-4 {grid-template-areas: "t0 t0 t1" "t0 t0 t1" "t2 t3 t3" "t2 t3 t3";}
+  .hero-mosaic-3 {grid-template-areas: "t0 t0 t1" "t0 t0 t1" "t0 t0 t2" "t0 t0 t2";}
+  .hero-mosaic-2 {grid-template-areas: "t0 t0 t1" "t0 t0 t1" "t0 t0 t1" "t0 t0 t1";}
+  .hero-mosaic-1 {grid-template-areas: "t0 t0 t0" "t0 t0 t0" "t0 t0 t0" "t0 t0 t0";}
+}

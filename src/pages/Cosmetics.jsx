@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaSearch, FaArrowRight } from "react-icons/fa";
@@ -288,18 +287,11 @@ export default function Cosmetics() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent opacity-70" />
                   </div>
 
-                  <div className="p-3 sm:p-5">
-                    <h3 className="font-serif text-base sm:text-xl text-[#30362c] line-clamp-2 min-h-[42px] sm:min-h-[56px]">
+                  <div className="flex items-center justify-between gap-2 p-3 sm:p-5">
+                    <h3 className="font-serif text-base text-[#30362c] sm:text-xl">
                       {category.name}
                     </h3>
-
-                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-[#e4e1da]">
-                      <span className="text-[9px] sm:text-xs uppercase tracking-wider font-semibold text-[#5e6450]">
-                        View Products
-                      </span>
-
-                      <FaArrowRight className="text-xs text-[#a66b4f] transition-transform duration-300 group-hover:translate-x-1" />
-                    </div>
+                    <FaArrowRight aria-hidden="true" className="shrink-0 text-xs text-[#a66b4f] transition-transform group-hover:translate-x-1" />
                   </div>
                 </Link>
               </article>

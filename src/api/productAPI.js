@@ -1,8 +1,9 @@
 import api from "./client";
 
-export const getProducts = (params = {}) => {
+export const getProducts = (params = {}, signal) => {
   return api.get("/products", {
     params,
+    signal,
   });
 };
 

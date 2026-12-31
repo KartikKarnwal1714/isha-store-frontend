@@ -66,7 +66,7 @@ api.interceptors.response.use(
       );
     }
 
-    if (!error.response) {
+    if (!error.response && !axios.isCancel(error)) {
       console.error(
         "Network error: Backend server may not be running."
       );

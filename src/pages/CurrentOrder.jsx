@@ -1104,7 +1104,7 @@ export default function CurrentOrder() {
                               Coupon Discount
                             </span>
                             <span className="text-[#5e6450]">
-                              - ₹{formatAmount(order.couponDiscount)}
+                              - ₹{formatAmount(order.discount ?? order.couponDiscount)}
                             </span>
                           </div>
 
@@ -1113,16 +1113,18 @@ export default function CurrentOrder() {
                               Shipping Charges
                             </span>
                             <span className="text-[#30362c]">
-                              ₹{formatAmount(order.shippingCharge)}
+                              ₹{formatAmount(order.shipping ?? order.shippingCharge)}
                             </span>
                           </div>
 
-                          <div className="flex justify-between gap-4">
-                            <span className="text-[#77766f]">GST</span>
-                            <span className="text-[#30362c]">
-                              ₹{formatAmount(order.tax)}
-                            </span>
-                          </div>
+                          {Number(order.tax || 0) > 0 && (
+                            <div className="flex justify-between gap-4">
+                              <span className="text-[#77766f]">GST (original order)</span>
+                              <span className="text-[#30362c]">
+                                ₹{formatAmount(order.tax)}
+                              </span>
+                            </div>
+                          )}
 
                           <div className="border-t border-[#e4e1da] pt-4 flex justify-between gap-4">
                             <span className="font-semibold text-[#30362c]">

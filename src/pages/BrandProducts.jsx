@@ -192,7 +192,7 @@ export default function BrandProducts() {
         const productRes = await fetch(
           `${API_URL}/products?brand=${encodeURIComponent(
             brandName
-          )}&page=${page}&limit=${productsPerPage}`
+          )}&view=quick&page=${page}&limit=${productsPerPage}`
         );
 
         if (!productRes.ok) {
@@ -519,6 +519,7 @@ export default function BrandProducts() {
                           <Link to={`/product/${product._id}`}>
                             <img
                               src={getProductImage(product)}
+                              loading="lazy" decoding="async"
                               alt={product.name}
                               className="w-full h-[240px] sm:h-[280px] object-cover group-hover:scale-105 transition-transform duration-700"
                             />

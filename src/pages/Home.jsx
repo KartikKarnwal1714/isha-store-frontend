@@ -4,6 +4,9 @@ import { useCart } from "../CartContext";
 import { useWishlist } from "../WishlistContext";
 import axios from "axios";
 import Navbar from "../components/Navbar";
+import HomeCatalogPhoto from "../components/HomeCatalogPhoto";
+import "./HeroCollage.css";
+import { featureCategories, extraCategories, categoryPhotos, getHeroTiles, heroGridClass, catalogCategoryDestination } from "../utils/homeCatalog";
 import { API_URL } from "../utils/apiUrl";
 
 import {
@@ -14,7 +17,9 @@ import {
 
 // Route each homepage category to its real category/product listing page.
 // Categories that are not tied to a single department use the store search page.
-const getCategoryDestination = (title) => {
+const getCategoryDestination = (title, product) => {
+  const matchedDestination = catalogCategoryDestination(product);
+  if (matchedDestination) return matchedDestination;
   const clothingSubcategories = {
     "T-Shirts": "/men/products/T-Shirts",
     "Lowers": "/men/products/Lowers",
@@ -44,7 +49,7 @@ const getProductImage = (product) => {
     product.images?.[0]?.url ||
     product.images?.[0] ||
     product.image ||
-    "https://via.placeholder.com/500"
+    undefined
   );
 };
 
@@ -121,9 +126,10 @@ const ProductSlider = ({
                 >
                   <img
                     src={getProductImage(product)}
+                    loading="lazy" decoding="async"
                     alt={product.title || product.name || "Product"}
                     className="h-[190px] sm:h-[280px] lg:h-[330px] w-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    onError={(event) => { event.currentTarget.src = "https://placehold.co/500x600?text=Product"; }}
+                    onError={(event) => { event.currentTarget.hidden = true; }}
                   />
                 </Link>
 
@@ -183,6 +189,7 @@ const ProductSlider = ({
 export default function Home() {
   const [showMoreProducts, setShowMoreProducts] = useState(false);
   const [allProducts, setAllProducts] = useState([]);
+  const [catalogGroups, setCatalogGroups] = useState({});
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [recommendedProducts, setRecommendedProducts] = useState([]);
   const [recommendationsLoading, setRecommendationsLoading] = useState(true);
@@ -381,64 +388,24 @@ export default function Home() {
       subtitle: "Fashion • Personal Care • Jewellery",
       description:
         "One store for clothes, personal care, jewellery, accessories and lifestyle products.",
-      images: [
-        "https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1523398002811-999ca8dec234?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1542272604-787c3835535d?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1556228578-8c89e6adf883?q=80&w=500&auto=format&fit=crop",
-      ],
     },
     {
       title: "STYLE FOR EVERYONE",
       subtitle: "Men • Women • Kids",
       description:
         "Shop fresh clothing collections for every age, every season and every occasion.",
-      images: [
-        "https://images.unsplash.com/photo-1496747611176-843222e1e57c?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1514996937319-344454492b37?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1593032465171-8bdcf53d0f2f?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1521369909029-2afed882baee?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1542272604-787c3835535d?q=80&w=500&auto=format&fit=crop",
-      ],
     },
     {
       title: "BEAUTY & CARE",
       subtitle: "Skincare • Makeup • Grooming",
       description:
          "Explore personal care, perfumes, face wash, creams, shampoos and grooming essentials.",
-      images: [
-        "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1556228578-8c89e6adf883?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1625772452859-1c03d5bf1137?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1526947425960-945c6e72858f?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1621607512022-6aecc4fed814?q=80&w=500&auto=format&fit=crop",
-      ],
     },
     {
       title: "LIFESTYLE PICKS",
       subtitle: "Accessories • Jewellery • Daily Needs",
       description:
         "Find jewellery, caps, bottles, towels, umbrellas and useful lifestyle products.",
-      images: [
-        "https://images.unsplash.com/photo-1602143407151-7111542de6e8?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1521369909029-2afed882baee?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1582735689369-4fe89db7114c?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1586350977771-b3b0abd50c82?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?q=80&w=500&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=500&auto=format&fit=crop",
-      ],
     },
   ];
 
@@ -455,9 +422,21 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    const controller = new AbortController();
+    axios.get(`${API_URL}/products/homepage-images?view=store`, { signal: controller.signal })
+      .then(({ data }) => {
+        if (data?.success && data.groups) setCatalogGroups(data.groups);
+      })
+      .catch((error) => {
+        if (error.code !== "ERR_CANCELED") console.warn("Homepage catalogue images unavailable:", error.message);
+      });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const { data } = await axios.get(`${API_URL}/products`);
+        const { data } = await axios.get(`${API_URL}/products?view=quick`);
         setAllProducts(Array.isArray(data) ? data : data.products || []);
       } catch (error) {
         console.log("Error fetching products", error);
@@ -487,7 +466,7 @@ export default function Home() {
 
         if (customer?._id) {
           const response = await axios.get(
-            `${API_URL}/products/recommendations/customer/${customer._id}?limit=36`
+            `${API_URL}/products/recommendations/customer/${customer._id}?limit=36&view=quick`
           );
 
           const products = Array.isArray(response.data?.recommendations)
@@ -506,6 +485,7 @@ export default function Home() {
             `${API_URL}/products`,
             {
               params: {
+                view: "quick",
                 inStock: true,
                 sort: "mostSold",
                 limit: 36,
@@ -540,81 +520,13 @@ export default function Home() {
     fetchRecommendations();
   }, []);
 
-  const featuredCategories = [
-    {
-      title: "T-Shirts",
-      image:
-        "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=1200&auto=format&fit=crop",
-    },
-    {
-      title: "Lowers",
-      image:
-        "https://images.unsplash.com/photo-1506629905607-d9c297d5d95f?q=80&w=1200&auto=format&fit=crop",
-    },
-    {
-      title: "Gym Fit",
-      image:
-        "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=1200&auto=format&fit=crop",
-    },
-    {
-      title: "Swimming Costumes",
-      image:
-        "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1200&auto=format&fit=crop",
-    },
-    {
-      title: "Jeans",
-      image:
-        "https://images.unsplash.com/photo-1542272604-787c3835535d?q=80&w=1200&auto=format&fit=crop",
-    },
-    {
-      title: "Cargo Pants",
-      image:
-        "https://images.unsplash.com/photo-1514996937319-344454492b37?q=80&w=1200&auto=format&fit=crop",
-    },
-    {
-      title: "Shampoo",
-      image:
-        "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1200&auto=format&fit=crop",
-    },
-    {
-      title: "Face Cream",
-      image:
-        "https://images.unsplash.com/photo-1556228578-8c89e6adf883?q=80&w=1200&auto=format&fit=crop",
-    },
-  ];
-
-  const moreCategories = [
-    {
-      title: "Perfumes",
-      image:
-        "https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=1200&auto=format&fit=crop",
-    },
-    {
-      title: "Body Wash",
-      image:
-        "https://images.unsplash.com/photo-1556228578-dd6c7c4f0c89?q=80&w=1200&auto=format&fit=crop",
-    },
-    {
-      title: "Makeup",
-      image:
-        "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1200&auto=format&fit=crop",
-    },
-    {
-      title: "Caps",
-      image:
-        "https://images.unsplash.com/photo-1521369909029-2afed882baee?q=80&w=1200&auto=format&fit=crop",
-    },
-    {
-      title: "Towels",
-      image:
-        "https://images.unsplash.com/photo-1582735689369-4fe89db7114c?q=80&w=1200&auto=format&fit=crop",
-    },
-    {
-      title: "Bottles",
-      image:
-        "https://images.unsplash.com/photo-1602143407151-7111542de6e8?q=80&w=1200&auto=format&fit=crop",
-    },
-  ];
+  const featuredCategories = featureCategories.map((item) => ({
+    ...item, products: catalogGroups[item.key] || [],
+  }));
+  const moreCategories = extraCategories.map((item) => ({
+    ...item, products: catalogGroups[item.key] || [],
+  }));
+  const heroTiles = getHeroTiles(catalogGroups, currentImage);
 
   const safeProducts = Array.isArray(allProducts) ? allProducts : [];
 
@@ -842,7 +754,7 @@ export default function Home() {
 
       {/* Editorial hero */}
       <section className="bg-[#f1efe9]">
-        <div className="grid lg:grid-cols-[0.9fr_1.1fr] min-h-[540px] lg:min-h-[650px]">
+        <div className={`grid min-h-[540px] lg:min-h-[650px] ${heroTiles.length ? "lg:grid-cols-[0.9fr_1.1fr]" : "grid-cols-1"}`}>
           <div className="flex flex-col justify-center px-6 sm:px-12 lg:px-16 xl:px-24 py-12 sm:py-16 lg:py-20 order-2 lg:order-1">
             <p className="text-[10px] sm:text-xs uppercase tracking-[0.28em] font-semibold text-[#7b7b6e] mb-5">
               The OGY edit · New season, new perspective
@@ -901,30 +813,33 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="relative min-h-[300px] sm:min-h-[430px] lg:min-h-full order-1 lg:order-2 grid grid-cols-4 grid-rows-2 gap-1.5 sm:gap-2 p-2 sm:p-3">
-            {heroSlides[currentImage].images.slice(0, 8).map((img, index) => (
-              <div
-                key={`${currentImage}-${index}`}
-                className={`overflow-hidden bg-[#e4e1da] ${
-                  index === 0 || index === 5 ? "row-span-2" : ""
-                }`}
-              >
-                <img
-                  src={img}
-                  alt=""
-                  className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
-                />
+          {heroTiles.length > 0 && (
+            <div className={`relative h-[430px] sm:h-[540px] lg:h-auto lg:min-h-[650px] order-1 lg:order-2 grid gap-1.5 sm:gap-2 p-2 sm:p-3 ${heroGridClass(heroTiles.length, currentImage)}`}>
+              {heroTiles.map((tile, index) => (
+                <div
+                  key={`${currentImage}-${tile.key}`}
+                  className="relative min-w-0 min-h-0 overflow-hidden bg-[#e4e1da]"
+                  style={{ gridArea: `t${index}` }}
+                >
+                  <HomeCatalogPhoto
+                    key={tile.key}
+                    candidates={tile.images}
+                    alt={`${tile.name} — editorial illustration`}
+                    fallback={tile.name}
+                    className="absolute inset-0 block w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105"
+                  />
+                </div>
+              ))}
+              <div className="absolute bottom-5 right-5 sm:bottom-10 sm:right-10 bg-[#faf9f6]/90 px-4 py-3 sm:px-6 sm:py-4">
+                <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.22em] text-[#77766f]">
+                  Curated for everyday
+                </p>
+                <p className="font-serif italic text-lg sm:text-2xl text-[#30362c]">
+                  Your style story
+                </p>
               </div>
-            ))}
-            <div className="absolute bottom-6 right-6 sm:bottom-10 sm:right-10 bg-[#faf9f6]/90 px-4 py-3 sm:px-6 sm:py-4">
-              <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.22em] text-[#77766f]">
-                Curated for everyday
-              </p>
-              <p className="font-serif italic text-lg sm:text-2xl text-[#30362c]">
-                Your style story
-              </p>
             </div>
-          </div>
+          )}
         </div>
       </section>
 
@@ -983,19 +898,22 @@ export default function Home() {
             {featuredCategories.map((item, index) => (
               <div
                 key={index}
-                onClick={() => navigate(getCategoryDestination(item.title))}
+                onClick={() => navigate(getCategoryDestination(item.title, item.products[0]))}
                 role="link"
                 tabIndex={0}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter") navigate(getCategoryDestination(item.title));
+                  if (event.key === "Enter") navigate(getCategoryDestination(item.title, item.products[0]));
                 }}
                 className="min-w-[65%] max-w-[65%] sm:min-w-[32%] sm:max-w-[32%] lg:min-w-[23%] lg:max-w-[23%] flex-shrink-0 group cursor-pointer"
               >
                 <div className="relative h-[250px] sm:h-[340px] lg:h-[410px] overflow-hidden bg-[#f1efe9]">
-                  <img
-                    src={item.image}
+                  <HomeCatalogPhoto
+                    key={JSON.stringify(categoryPhotos(item.products))}
+                    loading="lazy"
+                    candidates={categoryPhotos(item.products)}
                     alt={item.title}
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                    fallback={item.title}
+                    className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-700"
                   />
 
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/5 to-transparent" />
@@ -1033,14 +951,17 @@ export default function Home() {
               <button
                 type="button"
                 key={index}
-                onClick={() => navigate(getCategoryDestination(item.title))}
+                onClick={() => navigate(getCategoryDestination(item.title, item.products[0]))}
                 aria-label={`Shop ${item.title}`}
                 className="relative h-[160px] sm:h-[230px] overflow-hidden group text-left bg-[#f1efe9]"
               >
-                <img
-                  src={item.image}
-                  alt=""
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                <HomeCatalogPhoto
+                  key={JSON.stringify(categoryPhotos(item.products))}
+                  loading="lazy"
+                    candidates={categoryPhotos(item.products)}
+                  alt={item.title}
+                  fallback={item.title}
+                  className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-black/35 group-hover:bg-black/45 transition" />
                 <div className="absolute bottom-4 left-4 text-white">

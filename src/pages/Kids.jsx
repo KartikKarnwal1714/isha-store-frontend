@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaSearch } from "react-icons/fa";
@@ -267,6 +266,7 @@ export default function Kids() {
           </div>
         )}
       </section>
+
 
       {/* BOTTOM EDITORIAL STRIP */}
       <section className="bg-[#30362c] px-5 py-14 text-center text-[#faf9f6] sm:px-8 sm:py-20">

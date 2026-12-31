@@ -15,7 +15,6 @@ export default function PriceSummary() {
   const {
     subtotal,
     shipping,
-    tax,
     discount,
     grandTotal,
     totalItems,
@@ -23,8 +22,7 @@ export default function PriceSummary() {
     cartItems,
   } = useCart();
 
-  const platformFee = 20;
-  const finalTotal = grandTotal + platformFee;
+  const finalTotal = grandTotal;
 
   const formatPrice = (value) =>
     Number(value || 0).toFixed(2);
@@ -128,25 +126,6 @@ export default function PriceSummary() {
                 </span>
               </div>
 
-              <div className="flex justify-between gap-3">
-                <span className="text-[#77766f]">
-                  Platform Fee
-                </span>
-
-                <span className="font-medium text-[#30362c]">
-                  ₹{formatPrice(platformFee)}
-                </span>
-              </div>
-
-              <div className="flex justify-between gap-3">
-                <span className="text-[#77766f]">
-                  GST (18%)
-                </span>
-
-                <span className="font-medium text-[#30362c]">
-                  ₹{formatPrice(tax)}
-                </span>
-              </div>
 
               <div className="flex justify-between gap-3">
                 <span className="text-[#77766f]">

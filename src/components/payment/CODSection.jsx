@@ -3,7 +3,6 @@ import {
   FaMoneyBillWave,
   FaTruck,
   FaCheckCircle,
-  FaExclamationTriangle,
   FaInfoCircle,
 } from "react-icons/fa";
 
@@ -73,27 +72,6 @@ export default function CODSection({
             Our delivery partner will collect the payment when the order is delivered.
           </p>
         </div>
-      </div>
-
-      {/* COD Charge */}
-      <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#eadfd3] bg-[#faf6f1] p-4 sm:p-5">
-        <div className="flex gap-3">
-          <FaExclamationTriangle className="mt-1 shrink-0 text-xl text-[#a66b4f]" />
-
-          <div>
-            <h4 className="font-semibold text-[#30362c]">
-              Cash Handling Charge
-            </h4>
-
-            <p className="mt-1 text-sm text-[#77766f]">
-              Some orders may include a small COD handling fee.
-            </p>
-          </div>
-        </div>
-
-        <span className="font-serif text-xl font-semibold text-[#30362c]">
-          ₹0
-        </span>
       </div>
 
       {/* Important Note */}
